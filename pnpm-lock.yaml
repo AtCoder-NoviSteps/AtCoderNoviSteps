@@ -291,8 +291,8 @@ importers:
         specifier: 2.2.4
         version: 2.2.4
       nock:
-        specifier: 15.0.6
-        version: 15.0.6
+        specifier: 15.0.7
+        version: 15.0.7
       oxfmt:
         specifier: 0.80.0
         version: 0.80.0(svelte@5.59.2(@typescript-eslint/types@8.74.0))
@@ -694,8 +694,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  '@mswjs/interceptors@0.45.11':
-    resolution: {integrity: sha512-+ISPERIRIHhSVnFQRGCP9jDJXxn0/z2+pWWbXUym6JUfpUCRW2Pvro4P9RBKGYUKTKAULszKurKMTQIsaJUIgQ==}
+  '@mswjs/interceptors@0.45.14':
+    resolution: {integrity: sha512-2y8lEnhEKzgxSoALB7ibIPpUJ68YqWmvGjYO2D6Z4dAmMAr7kG9Poh6HiW1poT+okHGSr6LgsbqO8rDDH7MsSg==}
     engines: {node: '>=22'}
 
   '@napi-rs/wasm-runtime@1.2.6':
@@ -2384,8 +2384,8 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
-  nock@15.0.6:
-    resolution: {integrity: sha512-eyOJ1wemcgJZ+PQC3lecfF3gQc2SAmGlQ4mHGfFXcOa/+7v0qjnX+ft/NV2F+4vCwzkXZqik3gS6ZIjh+QcigQ==}
+  nock@15.0.7:
+    resolution: {integrity: sha512-BH7UHCRo/zHX0PT0oyz6RH0KZwkYo6TiSF5eJ3gg8lrvtSW6aKiNAXTmWUbHxmjMfvvrTT0ygl7/WM15XoAthg==}
     engines: {node: '>=22.20.0'}
 
   node-fetch-native@1.6.7:
@@ -3335,7 +3335,7 @@ snapshots:
       - encoding
       - supports-color
 
-  '@mswjs/interceptors@0.45.11':
+  '@mswjs/interceptors@0.45.14':
     dependencies:
       '@open-draft/until': 3.0.1
       '@types/debug': 4.1.13
@@ -4863,9 +4863,9 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  nock@15.0.6:
+  nock@15.0.7:
     dependencies:
-      '@mswjs/interceptors': 0.45.11
+      '@mswjs/interceptors': 0.45.14
     transitivePeerDependencies:
       - supports-color
 
