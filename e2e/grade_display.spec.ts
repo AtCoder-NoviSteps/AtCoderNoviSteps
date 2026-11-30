@@ -1,0 +1,93 @@
+import { expect, test, type Page } from '@playwright/test';
+
+import { loginAsUser } from './helpers/auth';
+
+const OFFICIAL_GRADE = '運営グレード';
+const VOTE_GRADE = '投票グレード';
+
+async function selectGradeSource(page: Page, source: string) {
+  const option = page.getByRole('radio', { name: source });
+  await option.press('Space');
+  await expect(option).toBeChecked();
+}
+
+test.describe('contest table grade display', () => {
+  test('switches from an unconfirmed official grade to an available vote grade', async ({
+    page,
+  }) => {
+    await page.goto('/problems');
+    await page.getByRole('button', { name: 'Filter contests from ABC-Like' }).click();
+    const cell = page.getByRole('cell').filter({
+      has: page.getByRole('link', { name: 'Encounter and Farewell' }),
+    });
+
+    await expect(page.getByRole('radio', { name: OFFICIAL_GRADE })).toBeChecked();
+    await expect(cell.getByRole('button', { name: /^運営グレード −/ })).toBeVisible();
+
+    await selectGradeSource(page, VOTE_GRADE);
+    await expect(cell.getByRole('button', { name: /^投票グレード 3D/ })).toBeVisible();
+    await expect(cell.getByLabel('非公式グレード（投票に基づく）')).toHaveCount(0);
+    await expect(page.getByText('ユーザ投票 ±0（ふつう）を表示')).toHaveCount(0);
+
+    await selectGradeSource(page, OFFICIAL_GRADE);
+    await expect(cell.getByRole('button', { name: /^運営グレード −/ })).toBeVisible();
+  });
+});
+
+test.describe('workbook grade display', () => {
+  test('shows a dash without a vote aggregate', async ({ page }) => {
+    await loginAsUser(page);
+    await page.goto('/workbooks/while-statement');
+    const noAggregate = page.getByRole('row').filter({
+      has: page.getByRole('link', { name: 'Long Loong' }),
+    });
+    const hasAggregate = page.getByRole('row').filter({
+      has: page.getByRole('link', { name: 'たくさんのA足すB問題' }),
+    });
+
+    await expect(page.getByRole('columnheader', { name: OFFICIAL_GRADE })).toBeVisible();
+    await expect(noAggregate.getByRole('button', { name: /^運営グレード 8Q/ })).toBeVisible();
+
+    await selectGradeSource(page, VOTE_GRADE);
+    await expect(page.getByRole('columnheader', { name: VOTE_GRADE })).toBeVisible();
+    await expect(noAggregate.getByRole('button', { name: /^投票グレード −/ })).toBeVisible();
+    await expect(hasAggregate.getByRole('button', { name: /^投票グレード 8Q/ })).toBeVisible();
+    await expect(hasAggregate.getByText('±0')).toHaveCount(0);
+  });
+});
+
+for (const { route, title, role, originalGrade } of [
+  { route: '/problems', title: 'Welcome to AtCoder', role: 'cell', originalGrade: '−' },
+  { route: '/workbooks/while-statement', title: 'Long Loong', role: 'row', originalGrade: '8Q' },
+] as const) {
+  test(`keeps voting available after switching grade source on ${route}`, async ({ page }) => {
+    await loginAsUser(page);
+    await page.route('**/problems/getMyVote?*', (request) =>
+      request.fulfill({ json: { grade: null } }),
+    );
+    await page.route(
+      (url) => url.pathname === route && url.search === '?/voteAbsoluteGrade',
+      (request) => request.fulfill({ json: { type: 'success', status: 200 } }),
+    );
+    await page.route('**/problems/getMedianVote?*', (request) =>
+      request.fulfill({ json: { grade: 'Q5' } }),
+    );
+    await page.goto(route);
+    const task = page.getByRole(role).filter({ has: page.getByRole('link', { name: title }) });
+
+    await selectGradeSource(page, VOTE_GRADE);
+    await task.getByRole('button', { name: /^投票グレード −/ }).click();
+    await expect(page.getByRole('link', { name: '詳細', exact: true })).toBeVisible();
+    const vote = page.waitForRequest(
+      (request) => new URL(request.url()).search === '?/voteAbsoluteGrade',
+    );
+    await page.getByRole('button', { name: '6Q', exact: true }).click();
+    expect((await vote).method()).toBe('POST');
+    await expect(task.getByRole('button', { name: /^投票グレード 5Q/ })).toBeVisible();
+
+    await selectGradeSource(page, OFFICIAL_GRADE);
+    await expect(
+      task.getByRole('button', { name: new RegExp(`^運営グレード ${originalGrade}`) }),
+    ).toBeVisible();
+  });
+}

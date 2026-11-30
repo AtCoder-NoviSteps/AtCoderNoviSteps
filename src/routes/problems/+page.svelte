@@ -1,13 +1,16 @@
 <script lang="ts">
   import { Tabs } from 'flowbite-svelte';
 
-  import type { TaskResults } from '#lib/types/task.js';
+  import type { TaskResult, TaskResults } from '#lib/types/task.js';
+  import type { GradeDisplayMode } from '#features/votes/utils/grade_options.js';
 
   import { compareByContestIdAndTaskId } from '#lib/utils/task.js';
 
   import HeadingOne from '#lib/components/HeadingOne.svelte';
   import ProblemListTabItem from '#lib/components/Tabs/ProblemListTabItem.svelte';
   import TaskTable from '#features/tasks/components/contest-table/TaskTable.svelte';
+  import GradeDisplaySelector from '#features/votes/components/GradeDisplaySelector.svelte';
+  import VotableGrade from '#features/votes/components/VotableGrade.svelte';
   import TaskGradeList from '#lib/components/TaskGradeList.svelte';
   import GradeGuidelineTable from '#lib/components/TaskGrades/GradeGuidelineTable.svelte';
 
@@ -23,6 +26,7 @@
   const isLoggedIn = $derived(data.isLoggedIn);
   const isAtCoderVerified = $derived(data.isAtCoderVerified);
   const voteResults = $derived(data.voteResults);
+  let gradeDisplayMode = $state<GradeDisplayMode>('official');
 
   function isActiveTab(currentTab: ActiveProblemListTab): boolean {
     return currentTab === activeProblemListTabStore.get();
@@ -46,7 +50,26 @@
       activeProblemList="contestTable"
       isOpen={isActiveTab('contestTable')}
     >
-      <TaskTable {taskResults} {isLoggedIn} {isAtCoderVerified} {voteResults} />
+      <div class="mx-4 mt-4 flex justify-end">
+        <GradeDisplaySelector
+          mode={gradeDisplayMode}
+          onchange={(mode) => (gradeDisplayMode = mode)}
+        />
+      </div>
+      <TaskTable {taskResults} {isLoggedIn}>
+        {#snippet gradeCell(taskResult: TaskResult)}
+          <VotableGrade
+            {taskResult}
+            {isLoggedIn}
+            {isAtCoderVerified}
+            mode={gradeDisplayMode}
+            voteGrade={voteResults.get(taskResult.task_id)?.grade}
+            defaultPadding={0.25}
+            defaultWidth={6}
+            reducedWidth={6}
+          />
+        {/snippet}
+      </TaskTable>
     </ProblemListTabItem>
 
     <!-- Grades -->

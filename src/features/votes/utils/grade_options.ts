@@ -12,6 +12,11 @@ export const dGrades = nonPendingGrades.filter((grade) => grade.startsWith('D'))
 
 export type GradeDisplayMode = 'official' | 'vote';
 
+export const gradeDisplayModeLabels: Record<GradeDisplayMode, string> = {
+  official: '運営グレード',
+  vote: '投票グレード',
+};
+
 export function getGradeForDisplayMode(
   mode: GradeDisplayMode,
   officialGrade: TaskGrade,

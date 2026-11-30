@@ -15,7 +15,12 @@
   import UpdatingModal from '#lib/components/SubmissionStatus/UpdatingModal.svelte';
   import SubmissionStatusImage from '#lib/components/SubmissionStatus/SubmissionStatusImage.svelte';
   import ExternalLinkWrapper from '#lib/components/ExternalLinkWrapper.svelte';
+  import GradeDisplaySelector from '#features/votes/components/GradeDisplaySelector.svelte';
   import VotableGrade from '#features/votes/components/VotableGrade.svelte';
+  import {
+    gradeDisplayModeLabels,
+    type GradeDisplayMode,
+  } from '#features/votes/utils/grade_options.js';
   import PublicationStatusLabel from '#features/workbooks/components/shared/PublicationStatusLabel.svelte';
   import CommentAndHint from '#features/workbooks/components/detail/CommentAndHint.svelte';
   import { getBackgroundColorFrom } from '#lib/services/submission_status.js';
@@ -32,6 +37,7 @@
   let workBookTasks: WorkBookTaskBase[] = $state([]);
   let taskResults: Map<string, TaskResult> = $derived(data.taskResults);
   let voteStatisticsMap = $derived(data.voteStatisticsMap);
+  let gradeDisplayMode = $state<GradeDisplayMode>('official');
 
   let isLoggedIn = $derived(data.isLoggedIn);
   let isAtCoderVerified = $derived(data.isAtCoderVerified);
@@ -142,10 +148,18 @@
 
   <!-- 問題一覧 -->
   {#if workBookTasks.length}
+    <div class="flex justify-end">
+      <GradeDisplaySelector
+        mode={gradeDisplayMode}
+        onchange={(mode) => (gradeDisplayMode = mode)}
+      />
+    </div>
     <div class="overflow-auto rounded-md border border-gray-200 dark:border-gray-100">
       <Table shadow class="text-md table-fixed w-full">
         <TableHead class="text-xs xs:text-sm bg-gray-100">
-          <TableHeadCell class="text-center w-16 xs:w-20 px-0.5 xs:px-0">グレード</TableHeadCell>
+          <TableHeadCell class="text-center w-24 px-0.5 xs:px-0" scope="col">
+            {gradeDisplayModeLabels[gradeDisplayMode]}
+          </TableHeadCell>
           <TableHeadCell class="text-center w-20">回答</TableHeadCell>
           <TableHeadCell class="w-1/2 truncate px-3 sm:px-6">問題名</TableHeadCell>
           <TableHeadCell class="w-1/3 hidden xs:table-cell truncate">出典</TableHeadCell>
@@ -164,7 +178,8 @@
                     taskResult={getTaskResult(workBookTask.taskId)}
                     {isLoggedIn}
                     {isAtCoderVerified}
-                    estimatedGrade={voteStatisticsMap?.get(workBookTask.taskId)?.grade ?? null}
+                    mode={gradeDisplayMode}
+                    voteGrade={voteStatisticsMap.get(workBookTask.taskId)?.grade}
                   />
                 </div>
               </TableBodyCell>
