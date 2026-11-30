@@ -10,6 +10,16 @@ export const qGrades = nonPendingGrades.filter((grade) => grade.startsWith('Q'))
 /** D-tier grades only (D1 → D6). */
 export const dGrades = nonPendingGrades.filter((grade) => grade.startsWith('D'));
 
+export type GradeDisplayMode = 'official' | 'vote';
+
+export function getGradeForDisplayMode(
+  mode: GradeDisplayMode,
+  officialGrade: TaskGrade,
+  voteGrade: TaskGrade | null | undefined,
+): TaskGrade {
+  return mode === 'official' ? officialGrade : (voteGrade ?? TaskGrade.PENDING);
+}
+
 /**
  * Resolves the display grade for a PENDING task.
  * Returns `estimatedGrade` (median-based) when the official grade is still PENDING,
