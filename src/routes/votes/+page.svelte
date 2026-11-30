@@ -18,7 +18,10 @@
   import RelativeEvaluationBadge from '#features/votes/components/RelativeEvaluationBadge.svelte';
 
   import { TaskGrade } from '#lib/types/task.js';
-  import { MIN_VOTES_FOR_PROVISIONAL_GRADE } from '#features/votes/constants/statistics.js';
+  import {
+    MIN_VOTES_FOR_AUTO_CONFIRMATION,
+    MIN_VOTES_FOR_PROVISIONAL_GRADE,
+  } from '#features/votes/constants/statistics.js';
 
   import { getContestNameLabel } from '#lib/contests/index.js';
   import { getTaskUrl, compareByContestIdAndTaskId } from '#lib/utils/task.js';
@@ -75,7 +78,7 @@
                       <FlaskConical class="w-4 h-4" aria-hidden="true" />
                     </span>
                     <Tooltip triggeredBy="#flask-{task.task_id}" placement="top">
-                      {MIN_VOTES_FOR_PROVISIONAL_GRADE}票以上集まると中央値が暫定グレードとして一覧表に反映されます。
+                      {MIN_VOTES_FOR_PROVISIONAL_GRADE}票以上で中央値を暫定グレードとして表示し、{MIN_VOTES_FOR_AUTO_CONFIRMATION}票で運営グレードとして確定します。
                     </Tooltip>
                   {/if}
 
