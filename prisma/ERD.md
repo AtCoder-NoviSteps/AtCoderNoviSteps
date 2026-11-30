@@ -142,6 +142,13 @@ erDiagram
   DateTime createdAt
   DateTime updatedAt
 }
+"task_grade_auto_confirmation" {
+  String id PK
+  String taskId FK
+  TaskGrade grade
+  DateTime confirmedAt
+  DateTime acknowledgedAt "nullable"
+}
 "atcoder_account" |o--|| "user" : user
 "session" }o--|| "user" : user
 "key" }o--|| "user" : user
@@ -158,6 +165,7 @@ erDiagram
 "votegrade" }o--|| "task" : task
 "votedgradecounter" }o--|| "task" : task
 "votedgradestatistics" |o--|| "task" : task
+"task_grade_auto_confirmation" }o--|| "task" : task
 ```
 
 ### `user`
@@ -326,4 +334,13 @@ erDiagram
   - `grade`: 
   - `isExperimental`: 
   - `createdAt`: 
-  - `updatedAt`: 
+  - `updatedAt`:
+
+### `task_grade_auto_confirmation`
+
+**Properties**
+  - `id`:
+  - `taskId`:
+  - `grade`: Automatic confirmations always store a concrete grade (enforced by a SQL CHECK).
+  - `confirmedAt`:
+  - `acknowledgedAt`:
