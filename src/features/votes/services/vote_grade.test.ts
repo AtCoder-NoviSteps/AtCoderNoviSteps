@@ -8,6 +8,10 @@ vi.mock('#features/votes/server/cache.js', () => ({
   invalidateVoteCaches: vi.fn(),
 }));
 
+vi.mock('#lib/server/tasks/cache.js', () => ({
+  invalidateTaskCaches: vi.fn(),
+}));
+
 vi.mock('#lib/server/database.js', () => ({
   default: {
     voteGrade: {
@@ -31,6 +35,7 @@ vi.mock('#lib/server/database.js', () => ({
 
 import prisma from '#lib/server/database.js';
 import { invalidateVoteCaches } from '#features/votes/server/cache.js';
+import { invalidateTaskCaches } from '#lib/server/tasks/cache.js';
 
 // ---------------------------------------------------------------------------
 // Type aliases
@@ -52,7 +57,9 @@ function setupTransaction() {
     voteGrade: { findUnique: vi.fn(), upsert: vi.fn() },
     votedGradeCounter: { updateMany: vi.fn(), upsert: vi.fn(), findMany: vi.fn() },
     votedGradeStatistics: { upsert: vi.fn() },
-    task: { findUnique: vi.fn() },
+    task: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    taskGradeAutoConfirmation: { create: vi.fn() },
+    $queryRaw: vi.fn().mockResolvedValue([{ grade: TaskGrade.Q3 }]),
   };
   vi.mocked(prisma.$transaction).mockImplementation(async (callback: unknown) =>
     (callback as (tx: typeof mockTx) => Promise<unknown>)(mockTx),
@@ -122,7 +129,6 @@ describe('upsertVoteGradeTables', () => {
       { grade: TaskGrade.Q5, count: 1 },
       { grade: TaskGrade.Q4, count: 0 },
     ]);
-    tx.task.findUnique.mockResolvedValue({ grade: TaskGrade.Q3 });
 
     await upsertVoteGradeTables('user-1', 'abc001_a', TaskGrade.Q5);
 
@@ -150,7 +156,6 @@ describe('upsertVoteGradeTables', () => {
     tx.voteGrade.upsert.mockResolvedValue({});
     tx.votedGradeCounter.upsert.mockResolvedValue({});
     tx.votedGradeCounter.findMany.mockResolvedValue([{ grade: TaskGrade.Q5, count: 1 }]);
-    tx.task.findUnique.mockResolvedValue({ grade: TaskGrade.Q3 });
 
     await upsertVoteGradeTables('user-1', 'abc001_a', TaskGrade.Q5);
 
@@ -177,7 +182,6 @@ describe('upsertVoteGradeTables', () => {
     tx.votedGradeCounter.upsert.mockResolvedValue({});
     // 3 votes all on Q5 → median = Q5
     tx.votedGradeCounter.findMany.mockResolvedValue([{ grade: TaskGrade.Q5, count: 3 }]);
-    tx.task.findUnique.mockResolvedValue({ grade: TaskGrade.Q3 });
     tx.votedGradeStatistics.upsert.mockResolvedValue({});
 
     await upsertVoteGradeTables('user-1', 'abc001_a', TaskGrade.Q5);
@@ -196,7 +200,6 @@ describe('upsertVoteGradeTables', () => {
     tx.voteGrade.upsert.mockResolvedValue({});
     tx.votedGradeCounter.upsert.mockResolvedValue({});
     tx.votedGradeCounter.findMany.mockResolvedValue([{ grade: TaskGrade.Q5, count: 2 }]);
-    tx.task.findUnique.mockResolvedValue({ grade: TaskGrade.Q3 });
 
     await upsertVoteGradeTables('user-1', 'abc001_a', TaskGrade.Q5);
 
@@ -209,7 +212,7 @@ describe('upsertVoteGradeTables', () => {
     tx.voteGrade.upsert.mockResolvedValue({});
     tx.votedGradeCounter.upsert.mockResolvedValue({});
     tx.votedGradeCounter.findMany.mockResolvedValue([{ grade: TaskGrade.Q5, count: 1 }]);
-    tx.task.findUnique.mockResolvedValue({ grade: TaskGrade.PENDING });
+    tx.$queryRaw.mockResolvedValue([{ grade: TaskGrade.PENDING }]);
     tx.votedGradeStatistics.upsert.mockResolvedValue({});
 
     await upsertVoteGradeTables('user-1', 'abc001_a', TaskGrade.Q5);
@@ -228,7 +231,6 @@ describe('upsertVoteGradeTables', () => {
     tx.voteGrade.upsert.mockResolvedValue({});
     tx.votedGradeCounter.upsert.mockResolvedValue({});
     tx.votedGradeCounter.findMany.mockResolvedValue([{ grade: TaskGrade.Q5, count: 1 }]);
-    tx.task.findUnique.mockResolvedValue({ grade: TaskGrade.Q3 });
 
     await upsertVoteGradeTables('user-1', 'abc001_a', TaskGrade.Q5);
 
@@ -242,5 +244,81 @@ describe('upsertVoteGradeTables', () => {
     await upsertVoteGradeTables('user-1', 'abc001_a', TaskGrade.Q5);
 
     expect(invalidateVoteCaches).not.toHaveBeenCalled();
+  });
+
+  test('leaves the official grade pending until three distinct votes', async () => {
+    const tx = setupTransaction();
+    tx.$queryRaw.mockResolvedValue([{ grade: TaskGrade.PENDING }]);
+    tx.voteGrade.findUnique.mockResolvedValue(null);
+    tx.votedGradeCounter.findMany.mockResolvedValue([
+      { grade: TaskGrade.Q9, count: 1 },
+      { grade: TaskGrade.Q7, count: 1 },
+    ]);
+
+    await upsertVoteGradeTables('user-2', 'abc001_a', TaskGrade.Q7);
+
+    expect(tx.task.updateMany).not.toHaveBeenCalled();
+    expect(tx.taskGradeAutoConfirmation.create).not.toHaveBeenCalled();
+    expect(invalidateTaskCaches).not.toHaveBeenCalled();
+  });
+
+  test('confirms the median and creates one notification on the third vote', async () => {
+    const tx = setupTransaction();
+    tx.$queryRaw.mockResolvedValue([{ grade: TaskGrade.PENDING }]);
+    tx.voteGrade.findUnique.mockResolvedValue(null);
+    tx.votedGradeCounter.findMany.mockResolvedValue([
+      { grade: TaskGrade.Q9, count: 1 },
+      { grade: TaskGrade.Q7, count: 1 },
+      { grade: TaskGrade.Q5, count: 1 },
+    ]);
+
+    await upsertVoteGradeTables('user-3', 'abc001_a', TaskGrade.Q5);
+
+    expect(tx.task.updateMany).toHaveBeenCalledExactlyOnceWith({
+      where: { task_id: 'abc001_a', grade: TaskGrade.PENDING },
+      data: { grade: TaskGrade.Q7 },
+    });
+    expect(tx.taskGradeAutoConfirmation.create).toHaveBeenCalledExactlyOnceWith({
+      data: { taskId: 'abc001_a', grade: TaskGrade.Q7 },
+    });
+    expect(invalidateTaskCaches).toHaveBeenCalledTimes(1);
+  });
+
+  test('never changes an existing official grade', async () => {
+    const tx = setupTransaction();
+    tx.voteGrade.findUnique.mockResolvedValue(null);
+    tx.votedGradeCounter.findMany.mockResolvedValue([{ grade: TaskGrade.Q5, count: 4 }]);
+
+    await upsertVoteGradeTables('user-4', 'abc001_a', TaskGrade.Q5);
+
+    expect(tx.task.updateMany).not.toHaveBeenCalled();
+    expect(tx.taskGradeAutoConfirmation.create).not.toHaveBeenCalled();
+  });
+
+  test('does not trigger confirmation on an existing user changing their vote', async () => {
+    const tx = setupTransaction();
+    tx.$queryRaw.mockResolvedValue([{ grade: TaskGrade.PENDING }]);
+    tx.voteGrade.findUnique.mockResolvedValue({ grade: TaskGrade.Q9 });
+    tx.votedGradeCounter.findMany.mockResolvedValue([{ grade: TaskGrade.Q5, count: 3 }]);
+
+    await upsertVoteGradeTables('user-1', 'abc001_a', TaskGrade.Q5);
+
+    expect(tx.task.updateMany).not.toHaveBeenCalled();
+    expect(tx.taskGradeAutoConfirmation.create).not.toHaveBeenCalled();
+  });
+
+  test('leaves caches intact if creating the notification fails', async () => {
+    const tx = setupTransaction();
+    tx.$queryRaw.mockResolvedValue([{ grade: TaskGrade.PENDING }]);
+    tx.voteGrade.findUnique.mockResolvedValue(null);
+    tx.votedGradeCounter.findMany.mockResolvedValue([{ grade: TaskGrade.Q5, count: 3 }]);
+    tx.taskGradeAutoConfirmation.create.mockRejectedValue(new Error('notification insert failed'));
+
+    await expect(upsertVoteGradeTables('user-3', 'abc001_a', TaskGrade.Q5)).rejects.toThrow(
+      'notification insert failed',
+    );
+
+    expect(invalidateVoteCaches).not.toHaveBeenCalled();
+    expect(invalidateTaskCaches).not.toHaveBeenCalled();
   });
 });

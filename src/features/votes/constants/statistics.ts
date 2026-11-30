@@ -9,3 +9,6 @@ export const MIN_VOTES_FOR_STATISTICS = 3;
  * Used for the provisional grade display (暫定グレード).
  */
 export const MIN_VOTES_FOR_PROVISIONAL_GRADE = 1;
+
+/** Minimum distinct votes for a pending task's grade to become official. */
+export const MIN_VOTES_FOR_AUTO_CONFIRMATION = 3;
