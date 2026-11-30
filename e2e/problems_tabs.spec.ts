@@ -1,28 +1,103 @@
-import { test, expect } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-const PROBLEMS_URL = '/problems';
-const GRADE_TAB_TITLE = 'グレード別';
-const CONTEST_TABLE_TAB_TITLE = 'コンテスト別（アルファ版）';
+import { loginAsUser } from './helpers/auth';
 
-test.describe('problem list tabs', () => {
-  test('keeps the selected problem list tab after reload', async ({ page }) => {
-    await page.goto(PROBLEMS_URL);
+const CONTEST_URL = '/problems';
+const DIFFICULTY_URL = '/problems/difficulty';
+const SEARCH = '問題名・問題ID・出典で検索';
 
-    await page.getByRole('tab', { name: GRADE_TAB_TITLE }).click();
-    await expect(page.getByRole('tab', { name: GRADE_TAB_TITLE })).toHaveAttribute(
-      'aria-selected',
-      'true',
+async function searchForTask(page: Page, taskId: string) {
+  await page.getByRole('searchbox', { name: SEARCH }).fill(taskId);
+  const group = page.locator('details');
+  await expect(group).toHaveCount(1);
+  if ((await group.getAttribute('open')) === null) {
+    await group.locator('summary').press('Enter');
+  }
+  return group;
+}
+
+test.describe('problem list links', () => {
+  test('navigates directly to the difficulty table and back', async ({ page }) => {
+    await page.goto(`${CONTEST_URL}?tagIds=sorting`);
+
+    await page.getByRole('link', { name: 'カテゴリ別' }).click();
+    await expect(page).toHaveURL(`${DIFFICULTY_URL}?tagIds=sorting`);
+    await expect(page.getByRole('link', { name: 'カテゴリ別' })).toHaveAttribute(
+      'aria-current',
+      'page',
     );
 
     await page.reload();
+    await expect(page.getByRole('searchbox', { name: SEARCH })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(`${CONTEST_URL}?tagIds=sorting`);
+    await expect(page.getByRole('link', { name: 'コンテスト別（アルファ版）' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+});
 
-    await expect(page.getByRole('tab', { name: GRADE_TAB_TITLE })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    await expect(page.getByRole('tab', { name: CONTEST_TABLE_TAB_TITLE })).toHaveAttribute(
-      'aria-selected',
-      'false',
-    );
+test.describe('category difficulty table', () => {
+  test('filters anonymous results by contest type and search', async ({ page }) => {
+    await page.goto(DIFFICULTY_URL);
+
+    await page.getByRole('searchbox', { name: SEARCH }).fill('dp_a');
+    await expect(page.getByText('条件に一致する問題がありません。')).toBeVisible();
+
+    await page.getByRole('button', { name: 'EDPC', exact: true }).click();
+    const group = await searchForTask(page, 'dp_a');
+    const row = group.getByRole('row', { name: /Frog 1/ });
+    await expect(row).toBeVisible();
+    await expect(row.getByRole('cell').nth(1)).toHaveText('−');
+    await expect(row.getByRole('button', { name: /Myグレード/ })).not.toBeVisible();
+  });
+
+  test('hides AC rows without changing group progress', async ({ page }) => {
+    await loginAsUser(page);
+    await page.goto(DIFFICULTY_URL);
+    const group = await searchForTask(page, 'abc315_a');
+    const row = group.getByRole('row', { name: /tcdr/ });
+    const previousStatus = (await row.getByRole('img').getAttribute('alt')) ?? '未挑戦';
+
+    await row.getByRole('button', { name: /回答状況を変更/ }).click();
+    const select = page.getByRole('combobox');
+    await select.selectOption({ label: 'AC' });
+    await page.getByRole('button', { name: '回答を更新' }).click();
+    await expect(row.getByRole('img')).toHaveAttribute('alt', 'AC');
+
+    const hideAccepted = page.getByRole('checkbox', { name: 'AC の問題を非表示' });
+    await hideAccepted.check();
+    await expect(row).toHaveCount(0);
+    await expect(group.locator('summary')).toContainText('1 / 1');
+
+    await hideAccepted.uncheck();
+    await row.getByRole('button', { name: /回答状況を変更/ }).click();
+    await select.selectOption({ label: previousStatus });
+    await page.getByRole('button', { name: '回答を更新' }).click();
+    await expect(row.getByRole('img')).toHaveAttribute('alt', previousStatus);
+  });
+
+  test('edits and cancels My grade without changing the official grouping', async ({ page }) => {
+    await loginAsUser(page);
+    await page.goto(DIFFICULTY_URL);
+    const group = await searchForTask(page, 'abc184_a');
+    const row = group.getByRole('row', { name: /Determinant/ });
+    const myGrade = row.getByRole('button', { name: /Myグレードを変更/ });
+    const dialog = page.getByRole('dialog', { name: 'Myグレードを変更' });
+
+    await myGrade.press('Enter');
+    await dialog.getByRole('button', { name: '8Q', exact: true }).click();
+    await expect(myGrade).toHaveText('8Q');
+    await expect(group.locator('summary')).toContainText('9Q');
+
+    await page.reload();
+    await searchForTask(page, 'abc184_a');
+    await expect(myGrade).toHaveText('8Q');
+
+    await myGrade.click();
+    await dialog.getByRole('button', { name: '投票を取り消す' }).click();
+    await expect(myGrade).toHaveText('−');
+    await expect(group.locator('summary')).toContainText('9Q');
   });
 });

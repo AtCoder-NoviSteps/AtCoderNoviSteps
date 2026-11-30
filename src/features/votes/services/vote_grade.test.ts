@@ -106,20 +106,16 @@ describe('getVoteGrade', () => {
 
 describe('getVoteGradesByUser', () => {
   test("loads only the requested user's task grades in one query", async () => {
-    vi.mocked(prisma.voteGrade.findMany).mockImplementation(async (args) =>
-      args?.where?.userId === 'user-42'
-        ? [
-            {
-              taskId: 'abc123_d',
-              grade: TaskGrade.Q5,
-              userId: 'user-42',
-              id: 'vote-42',
-              createdAt: new Date(0),
-              updatedAt: new Date(0),
-            },
-          ]
-        : [],
-    );
+    vi.mocked(prisma.voteGrade.findMany).mockResolvedValue([
+      {
+        taskId: 'abc123_d',
+        grade: TaskGrade.Q5,
+        userId: 'user-42',
+        id: 'vote-42',
+        createdAt: new Date(0),
+        updatedAt: new Date(0),
+      },
+    ]);
 
     expect(await getVoteGradesByUser('user-42')).toEqual(new Map([['abc123_d', TaskGrade.Q5]]));
     expect(prisma.voteGrade.findMany).toHaveBeenCalledExactlyOnceWith({
