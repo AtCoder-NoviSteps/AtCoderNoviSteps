@@ -161,7 +161,7 @@
           </p>
         {:else}
           <div class="overflow-x-auto">
-            <table class="w-full min-w-xl text-sm">
+            <table class="w-full min-w-xl bg-white text-sm dark:bg-gray-900">
               <thead class="bg-gray-100 dark:bg-gray-800">
                 <tr>
                   <th scope="col" class="px-3 py-2">回答</th>
@@ -173,7 +173,11 @@
               </thead>
               <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                 {#each group.visibleTasks as task (createContestTaskPairKey(task.contest_id, task.task_id))}
-                  <tr class={getBackgroundColorFrom(task.status_name)}>
+                  <tr
+                    class={task.status_name === 'ns'
+                      ? undefined
+                      : getBackgroundColorFrom(task.status_name)}
+                  >
                     <td class="px-3 py-2 text-center">
                       {#if isLoggedIn}
                         <button

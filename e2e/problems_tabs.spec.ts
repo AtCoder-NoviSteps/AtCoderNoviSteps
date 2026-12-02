@@ -39,6 +39,18 @@ test.describe('problem list links', () => {
 });
 
 test.describe('category difficulty table', () => {
+  test('uses a dark surface for unattempted rows', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto(DIFFICULTY_URL);
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+
+    const group = await searchForTask(page, 'abc315_a');
+    const row = group.getByRole('row', { name: /tcdr/ });
+    await expect(row.getByRole('img', { name: '未挑戦' })).toBeVisible();
+    await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(group.getByRole('table')).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  });
+
   test('filters anonymous results by contest type and search', async ({ page }) => {
     await page.goto(DIFFICULTY_URL);
 
