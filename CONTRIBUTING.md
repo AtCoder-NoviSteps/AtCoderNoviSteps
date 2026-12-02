@@ -210,7 +210,7 @@ Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent
 
   `pnpm db:seed`
 
-  - `admin` と `guest` は AtCoder アカウント連携済みになります（既存の DB も再実行で反映）。
+  - `admin`、`guest`、`vote_tester` は AtCoder アカウント連携済みになります（既存の DB も再実行で反映）。`vote_tester` には `admin` や `guest` と同じ seed 用パスワードでログインできます。
 
   `sh -lc "pkill -f 'prisma.*studio' || true"`
 

@@ -1,15 +1,9 @@
 # ローカルで自動確定を試せる3人目の投票者
 
-## 概要と設計
+## 決定事項
 
-既存の seed データに一般ユーザー `vote_tester` と架空の AtCoder ハンドル `novisteps_vote_tester` を加える。既存のユーザー登録と検証済みアカウントの upsert を流用する。Alice を検証済みにする案は未認証 UI のテストで必要な前提を崩すため採用しない。外部の確認 API に依存する案はローカル環境だけで再現できないため採用しない。
+一般ユーザー `vote_tester` と架空の AtCoder ハンドル `novisteps_vote_tester` を既存の seed に追加した。ローカル DB に `pnpm db:seed` を再実行すると、既存のユーザー登録と AtCoder アカウント保存処理で利用できるようになる。ログインには `admin`、`guest` と共通の seed 用パスワードを使う。Alice を認証済みにする案は未認証時のブラウザテストで Alice を使うため採用しなかった。外部の確認 API による認証はローカルの自動確定テストから外した。
 
-## フェーズ1　seed データ
+## 検証と残件
 
-- DB 層の `prisma/users.ts` はデモアカウントの定義を担当する。`prisma/seed.ts` の `addUsers` と `addAtCoderAccounts` を再利用する。`src/test/prisma/users.test.ts` の `provides three distinct verified demo voters` で、架空ハンドル付きの3アカウントと `vote_tester` の一般ユーザー権限を確認する。`keeps Alice available for unverified flows` で既存アカウントの条件を確認する。
-
-## フェーズ2　ブラウザテスト
-
-- E2E 層の `e2e/grade_auto_confirmation_alert.spec.ts` は、一時的な未確定問題を用意し、実ブラウザで `admin`、`guest`、`vote_tester` が順に投票する。既存のログインヘルパーを再利用し、`loginAsVoteTester(page: Page): Promise<void>` を追加する。`confirms the median on the third vote and keeps the alert until acknowledgement` で最初の2票で未確定のまま、3票目で Q7 に確定することと、通知の確認・再読み込みを検証する。
-
-各フェーズでユニットテストを実行し、最終確認では書式、lint、型チェック、ビルド、Playwright の対象テスト、差分の空白を確認する。
+seed の追加前に、3人の投票者を確認するテストが `vote_tester` の欠如で失敗した。追加後はユニットテスト3130件、書式、lint、型チェック、Vite の本番ビルドが通過した。ブラウザテストは一時的な問題への3人のログインと実投票で自動確定を起こし、再読み込み後の通知を管理者が確認する流れに更新した。Playwright で対象テストの検出を確認した。環境のポート制限（`EPERM`）により、実 DB への seed 適用とブラウザ上の一連の操作は未検証。
