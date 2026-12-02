@@ -56,6 +56,26 @@ test.describe('workbook grade display', () => {
   });
 });
 
+test('shares the selected source across pages and reloads', async ({ page }) => {
+  await loginAsUser(page);
+  await page.goto('/workbooks/while-statement');
+  await selectGradeSource(page, VOTE_GRADE);
+
+  await page.getByRole('link', { name: '一覧表', exact: true }).click();
+  await expect(page).toHaveURL('/problems');
+  const selectedVoteSource = page.getByRole('radio', { name: VOTE_GRADE });
+  await expect(selectedVoteSource).toBeChecked();
+
+  await page.reload();
+  await expect(selectedVoteSource).toBeChecked();
+
+  await selectGradeSource(page, OFFICIAL_GRADE);
+  await page.goBack();
+  await expect(page).toHaveURL('/workbooks/while-statement');
+  await expect(page.getByRole('radio', { name: OFFICIAL_GRADE })).toBeChecked();
+  await expect(page.getByRole('columnheader', { name: OFFICIAL_GRADE })).toBeVisible();
+});
+
 for (const { route, title, role, originalGrade } of [
   { route: '/problems', title: 'Welcome to AtCoder', role: 'cell', originalGrade: '−' },
   { route: '/workbooks/while-statement', title: 'Long Loong', role: 'row', originalGrade: '8Q' },

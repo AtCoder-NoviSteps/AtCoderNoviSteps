@@ -17,10 +17,8 @@
   import ExternalLinkWrapper from '#lib/components/ExternalLinkWrapper.svelte';
   import GradeDisplaySelector from '#features/votes/components/GradeDisplaySelector.svelte';
   import VotableGrade from '#features/votes/components/VotableGrade.svelte';
-  import {
-    gradeDisplayModeLabels,
-    type GradeDisplayMode,
-  } from '#features/votes/utils/grade_options.js';
+  import { gradeDisplayModeStore } from '#features/votes/stores/grade_display_mode.svelte.js';
+  import { gradeDisplayModeLabels } from '#features/votes/utils/grade_options.js';
   import PublicationStatusLabel from '#features/workbooks/components/shared/PublicationStatusLabel.svelte';
   import CommentAndHint from '#features/workbooks/components/detail/CommentAndHint.svelte';
   import { getBackgroundColorFrom } from '#lib/services/submission_status.js';
@@ -37,7 +35,7 @@
   let workBookTasks: WorkBookTaskBase[] = $state([]);
   let taskResults: Map<string, TaskResult> = $derived(data.taskResults);
   let voteStatisticsMap = $derived(data.voteStatisticsMap);
-  let gradeDisplayMode = $state<GradeDisplayMode>('official');
+  const gradeDisplayMode = $derived(gradeDisplayModeStore.mode);
 
   let isLoggedIn = $derived(data.isLoggedIn);
   let isAtCoderVerified = $derived(data.isAtCoderVerified);
@@ -149,10 +147,7 @@
   <!-- 問題一覧 -->
   {#if workBookTasks.length}
     <div class="flex justify-end">
-      <GradeDisplaySelector
-        mode={gradeDisplayMode}
-        onchange={(mode) => (gradeDisplayMode = mode)}
-      />
+      <GradeDisplaySelector />
     </div>
     <div class="overflow-auto rounded-md border border-gray-200 dark:border-gray-100">
       <Table shadow class="text-md table-fixed w-full">

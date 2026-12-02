@@ -2,7 +2,7 @@
   import { Tabs } from 'flowbite-svelte';
 
   import type { TaskResult, TaskResults } from '#lib/types/task.js';
-  import type { GradeDisplayMode } from '#features/votes/utils/grade_options.js';
+  import { gradeDisplayModeStore } from '#features/votes/stores/grade_display_mode.svelte.js';
 
   import { compareByContestIdAndTaskId } from '#lib/utils/task.js';
 
@@ -26,7 +26,7 @@
   const isLoggedIn = $derived(data.isLoggedIn);
   const isAtCoderVerified = $derived(data.isAtCoderVerified);
   const voteResults = $derived(data.voteResults);
-  let gradeDisplayMode = $state<GradeDisplayMode>('official');
+  const gradeDisplayMode = $derived(gradeDisplayModeStore.mode);
 
   function isActiveTab(currentTab: ActiveProblemListTab): boolean {
     return currentTab === activeProblemListTabStore.get();
@@ -51,10 +51,7 @@
       isOpen={isActiveTab('contestTable')}
     >
       <div class="mx-4 mt-4 flex justify-end">
-        <GradeDisplaySelector
-          mode={gradeDisplayMode}
-          onchange={(mode) => (gradeDisplayMode = mode)}
-        />
+        <GradeDisplaySelector />
       </div>
       <TaskTable {taskResults} {isLoggedIn}>
         {#snippet gradeCell(taskResult: TaskResult)}

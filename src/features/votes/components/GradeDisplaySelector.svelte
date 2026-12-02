@@ -1,17 +1,13 @@
 <script lang="ts">
-  import {
-    gradeDisplayModeLabels,
-    type GradeDisplayMode,
-  } from '#features/votes/utils/grade_options.js';
-
-  interface Props {
-    mode: GradeDisplayMode;
-    onchange: (mode: GradeDisplayMode) => void;
-  }
+  import { onMount } from 'svelte';
+  import { gradeDisplayModeStore } from '#features/votes/stores/grade_display_mode.svelte.js';
+  import { gradeDisplayModeLabels } from '#features/votes/utils/grade_options.js';
 
   const options = ['official', 'vote'] as const;
   const groupName = $props.id();
-  let { mode, onchange }: Props = $props();
+  const mode = $derived(gradeDisplayModeStore.mode);
+
+  onMount(() => gradeDisplayModeStore.restore());
 </script>
 
 <fieldset class="inline-flex">
@@ -27,7 +23,7 @@
           name={groupName}
           value={option}
           checked={mode === option}
-          onchange={() => onchange(option)}
+          onchange={() => gradeDisplayModeStore.setMode(option)}
         />
         <span
           class="block rounded-md px-2 py-1 text-gray-700 peer-checked:bg-white peer-checked:font-semibold peer-checked:text-primary-800 peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-primary-600 dark:text-gray-200 dark:peer-checked:bg-gray-600 dark:peer-checked:text-white"
