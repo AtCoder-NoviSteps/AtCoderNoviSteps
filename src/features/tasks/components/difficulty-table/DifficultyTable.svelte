@@ -1,7 +1,16 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-  import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import {
+    Accordion,
+    AccordionItem,
+    Table,
+    TableBody,
+    TableBodyCell,
+    TableBodyRow,
+    TableHead,
+    TableHeadCell,
+  } from 'flowbite-svelte';
 
   import ExternalLinkWrapper from '#lib/components/ExternalLinkWrapper.svelte';
   import GradeLabel from '#lib/components/GradeLabel.svelte';
@@ -13,7 +22,12 @@
   import { getBackgroundColorFrom } from '#lib/services/submission_status.js';
   import { TaskGrade, type TaskResult, type TaskResults } from '#lib/types/task.js';
   import { createContestTaskPairKey } from '#lib/utils/contest_task_pair.js';
-  import { countAcceptedTasks, getTaskUrl, removeTaskIndexFromTitle } from '#lib/utils/task.js';
+  import {
+    countAcceptedTasks,
+    getTaskGradeLabel,
+    getTaskUrl,
+    removeTaskIndexFromTitle,
+  } from '#lib/utils/task.js';
 
   import {
     contestTableProviderGroups,
@@ -117,66 +131,82 @@
   </div>
 </div>
 
-<div class="space-y-3">
-  {#each groups as group (group.grade)}
-    {@const isOpen = openGrades.get(group.grade) ?? group.grade === groups[0]?.grade}
-    <details
-      open={isOpen}
-      ontoggle={({ currentTarget }) => {
-        if (currentTarget.open !== isOpen) {
-          openGrades.set(group.grade, currentTarget.open);
-        }
-      }}
-      class="group rounded-lg border border-gray-200 dark:border-gray-700"
+{#each groups as group (group.grade)}
+  {@const label = group.grade === TaskGrade.PENDING ? '未確定' : getTaskGradeLabel(group.grade)}
+  <Accordion flush multiple role="group" aria-label={'難易度 ' + label}>
+    <AccordionItem
+      bind:open={
+        () => openGrades.get(group.grade) ?? group.grade === groups[0]?.grade,
+        (isOpen) => openGrades.set(group.grade, isOpen)
+      }
     >
-      <summary
-        class="flex list-none cursor-pointer items-center gap-3 rounded-lg px-3 py-3 hover:bg-gray-50 dark:hover:bg-gray-800"
-      >
-        {#if group.grade === TaskGrade.PENDING}
-          <span class="shrink-0 text-sm font-medium">未確定</span>
-        {:else}
-          <GradeLabel
-            taskGrade={group.grade}
-            defaultPadding={0.25}
-            defaultWidth={12}
-            reducedWidth={9}
-          />
-        {/if}
-        <div class="min-w-16 flex-1">
-          <ThermometerProgressBar taskResults={group.matchingTasks} width="w-full" />
-        </div>
-        <AcceptedCounter
-          acceptedCount={countAcceptedTasks(group.matchingTasks)}
-          allTaskCount={group.matchingTasks.length}
-        />
-        <ChevronDown class="h-4 w-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
-      </summary>
+      {#snippet header()}
+        <span class="grid w-full grid-cols-[1fr_6fr_0fr] items-center sm:grid-cols-[1fr_6fr_1fr]">
+          <div class="flex justify-center">
+            {#if group.grade === TaskGrade.PENDING}
+              <span class="shrink-0 text-sm font-medium">{label}</span>
+            {:else}
+              <GradeLabel
+                taskGrade={group.grade}
+                defaultPadding={0.25}
+                defaultWidth={12}
+                reducedWidth={9}
+                defaultTextSize="xl"
+              />
+            {/if}
+          </div>
 
-      {#if isOpen}
+          <div class="flex justify-center">
+            <ThermometerProgressBar
+              taskResults={group.matchingTasks}
+              width="w-5/6 md:w-11/12 lg:w-full"
+            />
+          </div>
+
+          <div class="hidden justify-center sm:flex">
+            <AcceptedCounter
+              acceptedCount={countAcceptedTasks(group.matchingTasks)}
+              allTaskCount={group.matchingTasks.length}
+            />
+          </div>
+        </span>
+      {/snippet}
+
+      <div class="overflow-auto rounded-md border border-gray-200 dark:border-gray-100">
         {#if group.visibleTasks.length === 0}
-          <p class="border-t border-gray-200 p-3 text-sm dark:border-gray-700">
-            条件に一致する問題がありません。
-          </p>
+          <p class="p-3 text-sm">条件に一致する問題がありません。</p>
         {:else}
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-xl bg-white text-sm dark:bg-gray-900">
-              <thead class="bg-gray-100 dark:bg-gray-800">
-                <tr>
-                  <th scope="col" class="px-3 py-2">回答</th>
-                  <th scope="col" class="px-3 py-2">Myグレード</th>
-                  <th scope="col" class="px-3 py-2">運営グレード</th>
-                  <th scope="col" class="px-3 py-2 text-left">問題名</th>
-                  <th scope="col" class="px-3 py-2 text-left">出典</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                {#each group.visibleTasks as task (createContestTaskPairKey(task.contest_id, task.task_id))}
-                  <tr
-                    class={task.status_name === 'ns'
-                      ? undefined
-                      : getBackgroundColorFrom(task.status_name)}
+          <Table shadow class="text-md w-full min-w-[26rem] table-fixed sm:min-w-[40rem]">
+            <TableHead class="bg-gray-100 text-sm">
+              <TableHeadCell scope="col" class="w-20 min-w-[5rem] sm:w-24">回答</TableHeadCell>
+              <TableHeadCell
+                scope="col"
+                class="w-24 px-1 text-center whitespace-nowrap normal-case sm:w-28"
+              >
+                Myグレード
+              </TableHeadCell>
+              <TableHeadCell scope="col" class="w-24 px-1 text-center whitespace-nowrap sm:w-28">
+                運営グレード
+              </TableHeadCell>
+              <TableHeadCell scope="col" class="truncate overflow-ellipsis pl-0 text-left sm:pl-6">
+                問題名
+              </TableHeadCell>
+              <TableHeadCell scope="col" class="hidden w-1/3 truncate pl-0 text-left sm:table-cell">
+                出典
+              </TableHeadCell>
+            </TableHead>
+
+            <TableBody class="divide-y divide-gray-200 dark:divide-gray-700">
+              {#each group.visibleTasks as task (createContestTaskPairKey(task.contest_id, task.task_id))}
+                <TableBodyRow
+                  class={task.status_name === 'ns'
+                    ? undefined
+                    : getBackgroundColorFrom(task.status_name)}
+                >
+                  <TableBodyCell
+                    class="w-20 justify-center px-1 pt-1 pb-0.5 sm:px-3 sm:pt-3 sm:pb-1"
                   >
-                    <td class="px-3 py-2 text-center">
+                    <div class="flex h-full w-full items-center justify-center">
                       {#if isLoggedIn}
                         <button
                           type="button"
@@ -187,46 +217,47 @@
                           <SubmissionStatusImage taskResult={task} {isLoggedIn} />
                         </button>
                       {:else}
-                        <div class="flex justify-center">
-                          <SubmissionStatusImage taskResult={task} {isLoggedIn} />
-                        </div>
+                        <SubmissionStatusImage taskResult={task} {isLoggedIn} />
                       {/if}
-                    </td>
-                    <td class="px-3 py-2 text-center">
-                      <div class="flex justify-center">
-                        {@render gradeCell(task, myGrades.get(task.task_id) ?? null)}
-                      </div>
-                    </td>
-                    <td class="px-3 py-2 text-center">
-                      <div class="flex justify-center">
-                        <GradeLabel taskGrade={task.grade} defaultPadding={0.25} />
-                      </div>
-                    </td>
-                    <td class="px-3 py-2">
-                      <ExternalLinkWrapper
-                        url={getTaskUrl(task.contest_id, task.task_id)}
-                        description={removeTaskIndexFromTitle(task.title, task.task_table_index)}
-                        textColorInDarkMode="dark:text-gray-300"
-                      />
-                    </td>
-                    <td class="px-3 py-2">
-                      {addContestNameToTaskIndex(
-                        task.contest_id,
-                        task.task_table_index,
-                        task.task_id,
-                      )}
-                    </td>
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                  </TableBodyCell>
+                  <TableBodyCell class="px-1 py-2 sm:px-3">
+                    <div class="flex justify-center">
+                      {@render gradeCell(task, myGrades.get(task.task_id) ?? null)}
+                    </div>
+                  </TableBodyCell>
+                  <TableBodyCell class="px-1 py-2 sm:px-3">
+                    <div class="flex justify-center">
+                      <GradeLabel taskGrade={task.grade} defaultPadding={0.25} />
+                    </div>
+                  </TableBodyCell>
+                  <TableBodyCell class="truncate pl-0 text-left sm:pl-6">
+                    <ExternalLinkWrapper
+                      url={getTaskUrl(task.contest_id, task.task_id)}
+                      description={removeTaskIndexFromTitle(task.title, task.task_table_index)}
+                      textSize="xs:text-lg"
+                      textColorInDarkMode="dark:text-gray-300"
+                    />
+                  </TableBodyCell>
+                  <TableBodyCell
+                    class="hidden w-1/3 truncate pl-0 text-left text-gray-700 xs:text-lg dark:text-gray-300 sm:table-cell"
+                  >
+                    {addContestNameToTaskIndex(
+                      task.contest_id,
+                      task.task_table_index,
+                      task.task_id,
+                    )}
+                  </TableBodyCell>
+                </TableBodyRow>
+              {/each}
+            </TableBody>
+          </Table>
         {/if}
-      {/if}
-    </details>
-  {:else}
-    <p role="status" class="py-3 text-sm">条件に一致する問題がありません。</p>
-  {/each}
-</div>
+      </div>
+    </AccordionItem>
+  </Accordion>
+{:else}
+  <p role="status" class="py-3 text-sm">条件に一致する問題がありません。</p>
+{/each}
 
 <UpdatingModal bind:this={updatingModal} {isLoggedIn} />

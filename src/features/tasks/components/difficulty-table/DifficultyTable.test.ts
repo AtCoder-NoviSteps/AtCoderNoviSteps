@@ -6,7 +6,7 @@ import { TaskGrade, type TaskResult } from '#lib/types/task.js';
 
 import DifficultyTable from './DifficultyTable.svelte';
 
-test('uses the table surface for unattempted rows', () => {
+test('uses the original table palette, row spacing and borders', () => {
   const task: TaskResult = {
     contest_id: 'abc315',
     task_table_index: 'A',
@@ -30,6 +30,13 @@ test('uses the table surface for unattempted rows', () => {
   });
 
   expect(body).toContain('tcdr');
-  expect(body).not.toContain('bg-atcoder-ns');
-  expect(body).toMatch(/<table[^>]+class="[^"]*dark:bg-gray-900/);
+  const header = body.match(/<thead[^>]+class="([^"]+)"/)?.[1]?.split(' ');
+  const row = body.match(/<tbody[^>]*>[\s\S]*?<tr[^>]+class="([^"]+)"/)?.[1]?.split(' ');
+
+  expect(header).toEqual(
+    expect.arrayContaining(['bg-gray-100', 'dark:bg-gray-700', 'dark:text-gray-400']),
+  );
+  expect(row).toEqual(expect.arrayContaining(['bg-white', 'dark:bg-gray-800', 'border-b']));
+  expect(body).toContain('rounded-md border border-gray-200 dark:border-gray-100');
+  expect(body).toMatch(/<td[^>]+class="[^"]*sm:pt-3/);
 });

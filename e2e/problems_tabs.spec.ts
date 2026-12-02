@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { loginAsUser } from './helpers/auth';
 
@@ -6,12 +6,17 @@ const CONTEST_URL = '/problems';
 const DIFFICULTY_URL = '/problems/difficulty';
 const SEARCH = '問題名・問題ID・出典で検索';
 
+function gradeHeading(group: Locator) {
+  return group.getByRole('heading', { level: 2 }).getByRole('button');
+}
+
 async function searchForTask(page: Page, taskId: string) {
   await page.getByRole('searchbox', { name: SEARCH }).fill(taskId);
-  const group = page.locator('details');
+  const group = page.getByRole('group', { name: /^難易度 / });
   await expect(group).toHaveCount(1);
-  if ((await group.getAttribute('open')) === null) {
-    await group.locator('summary').press('Enter');
+  const heading = gradeHeading(group);
+  if ((await heading.getAttribute('aria-expanded')) === 'false') {
+    await heading.press('Enter');
   }
   return group;
 }
@@ -56,7 +61,9 @@ test.describe('category difficulty table', () => {
     await expect(categoryButtons).toHaveText(['ALL', ...contestLabels]);
   });
 
-  test('uses a dark surface for unattempted rows', async ({ page }) => {
+  test('uses the original dark palette for table headers and unattempted rows', async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(DIFFICULTY_URL);
     await expect(page.locator('html')).toHaveClass(/\bdark\b/);
@@ -64,8 +71,20 @@ test.describe('category difficulty table', () => {
     const group = await searchForTask(page, 'abc315_a');
     const row = group.getByRole('row', { name: /tcdr/ });
     await expect(row.getByRole('img', { name: '未挑戦' })).toBeVisible();
-    await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(group.getByRole('table')).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    const palette = await page.evaluate(() => {
+      const theme = getComputedStyle(document.documentElement);
+      return {
+        heading: theme.getPropertyValue('--color-gray-400').trim(),
+        headerBackground: theme.getPropertyValue('--color-gray-700').trim(),
+        rowBackground: theme.getPropertyValue('--color-gray-800').trim(),
+      };
+    });
+    await expect(group.getByRole('columnheader', { name: '回答' })).toHaveCSS(
+      'color',
+      palette.heading,
+    );
+    await expect(group.locator('thead')).toHaveCSS('background-color', palette.headerBackground);
+    await expect(row).toHaveCSS('background-color', palette.rowBackground);
   });
 
   test('filters anonymous results by contest type and search', async ({ page }) => {
@@ -98,7 +117,7 @@ test.describe('category difficulty table', () => {
     const hideAccepted = page.getByRole('checkbox', { name: 'AC の問題を非表示' });
     await hideAccepted.check();
     await expect(row).toHaveCount(0);
-    await expect(group.locator('summary')).toContainText('1 / 1');
+    await expect(gradeHeading(group)).toContainText('1 / 1');
 
     await hideAccepted.uncheck();
     await row.getByRole('button', { name: /回答状況を変更/ }).click();
@@ -118,7 +137,7 @@ test.describe('category difficulty table', () => {
     await myGrade.press('Enter');
     await dialog.getByRole('button', { name: '8Q', exact: true }).click();
     await expect(myGrade).toHaveText('8Q');
-    await expect(group.locator('summary')).toContainText('9Q');
+    await expect(gradeHeading(group)).toContainText('9Q');
 
     await page.reload();
     await searchForTask(page, 'abc184_a');
@@ -127,6 +146,6 @@ test.describe('category difficulty table', () => {
     await myGrade.click();
     await dialog.getByRole('button', { name: '投票を取り消す' }).click();
     await expect(myGrade).toHaveText('−');
-    await expect(group.locator('summary')).toContainText('9Q');
+    await expect(gradeHeading(group)).toContainText('9Q');
   });
 });
