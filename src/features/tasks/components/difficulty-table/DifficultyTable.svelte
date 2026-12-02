@@ -9,13 +9,16 @@
   import SubmissionStatusImage from '#lib/components/SubmissionStatus/SubmissionStatusImage.svelte';
   import UpdatingModal from '#lib/components/SubmissionStatus/UpdatingModal.svelte';
   import ThermometerProgressBar from '#lib/components/ThermometerProgressBar.svelte';
-  import { addContestNameToTaskIndex, contestTypePriorities } from '#lib/contests/index.js';
-  import { ContestType } from '#lib/contests/types/contest.js';
+  import { addContestNameToTaskIndex } from '#lib/contests/index.js';
   import { getBackgroundColorFrom } from '#lib/services/submission_status.js';
   import { TaskGrade, type TaskResult, type TaskResults } from '#lib/types/task.js';
   import { createContestTaskPairKey } from '#lib/utils/contest_task_pair.js';
   import { countAcceptedTasks, getTaskUrl, removeTaskIndexFromTitle } from '#lib/utils/task.js';
 
+  import {
+    contestTableProviderGroups,
+    type ContestTableProviderGroups,
+  } from '../../utils/contest-table/contest_table_provider_groups';
   import { buildDifficultyGroups } from '../../utils/difficulty_table';
 
   interface Props {
@@ -25,25 +28,20 @@
     gradeCell: Snippet<[TaskResult, TaskGrade | null]>;
   }
 
-  const CONTEST_LABELS: Partial<Record<ContestType, string>> = {
-    ABC_LIKE: 'ABC-like',
-    ARC_LIKE: 'ARC-like',
-    AGC_LIKE: 'AGC-like',
-    ACL_PRACTICE: 'ACL Practice',
-    AWC: 'AWC 0001 〜',
-    TYPICAL90: '競プロ典型 90 問',
-    TESSOKU_BOOK: '競技プログラミングの鉄則',
-    MATH_AND_ALGORITHM: 'アルゴリズムと数学',
-    OTHERS: 'AtCoder その他',
-  };
-  const contestTypes = [...contestTypePriorities.keys()];
+  const contestGroups = Object.keys(contestTableProviderGroups) as ContestTableProviderGroups[];
   const searchLabel = '問題名・問題ID・出典で検索';
   const chipClass =
     'rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-100 aria-pressed:border-primary-600 aria-pressed:bg-primary-600 aria-pressed:text-white dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700';
 
   let { taskResults, myGrades, isLoggedIn, gradeCell }: Props = $props();
 
-  const selectedContestTypes = new SvelteSet<ContestType>([ContestType.ABC]);
+  const selectedContestGroups = new SvelteSet<ContestTableProviderGroups>([
+    'abc319Onwards',
+    'fromAbc212ToAbc318',
+    'fromAbc126ToAbc211',
+    'fromAbc042ToAbc125',
+    'fromAbc001ToAbc041',
+  ]);
   const openGrades = new SvelteMap<TaskGrade, boolean>();
   let allContests = $state(false);
   let query = $state('');
@@ -52,7 +50,7 @@
 
   const groups = $derived(
     buildDifficultyGroups(taskResults, {
-      contestTypes: allContests ? 'all' : selectedContestTypes,
+      contestGroups: allContests ? 'all' : selectedContestGroups,
       query,
       hideAccepted,
     }),
@@ -60,15 +58,15 @@
 
   function toggleAllContests() {
     allContests = !allContests;
-    selectedContestTypes.clear();
+    selectedContestGroups.clear();
   }
 
-  function toggleContestType(type: ContestType) {
+  function toggleContestGroup(group: ContestTableProviderGroups) {
     allContests = false;
-    if (selectedContestTypes.has(type)) {
-      selectedContestTypes.delete(type);
+    if (selectedContestGroups.has(group)) {
+      selectedContestGroups.delete(group);
     } else {
-      selectedContestTypes.add(type);
+      selectedContestGroups.add(group);
     }
   }
 </script>
@@ -87,14 +85,14 @@
       >
         ALL
       </button>
-      {#each contestTypes as type (type)}
+      {#each contestGroups as group (group)}
         <button
           type="button"
           class={chipClass}
-          aria-pressed={selectedContestTypes.has(type)}
-          onclick={() => toggleContestType(type)}
+          aria-pressed={selectedContestGroups.has(group)}
+          onclick={() => toggleContestGroup(group)}
         >
-          {CONTEST_LABELS[type] ?? type.replaceAll('_', ' ')}
+          {contestTableProviderGroups[group].getMetadata().buttonLabel}
         </button>
       {/each}
     </div>

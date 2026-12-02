@@ -1,11 +1,14 @@
-import { classifyContest } from '#lib/contests/index.js';
-import type { ContestType } from '#lib/contests/types/contest.js';
 import { TaskGrade, taskGradeValues, type TaskResults } from '#lib/types/task.js';
 import { compareByContestIdAndTaskId } from '#lib/utils/task.js';
 import { filterTasksBySearch } from '#lib/utils/task_filter.js';
 
+import {
+  contestTableProviderGroups,
+  type ContestTableProviderGroups,
+} from './contest-table/contest_table_provider_groups';
+
 export type DifficultyFilters = {
-  contestTypes: ReadonlySet<ContestType> | 'all';
+  contestGroups: ReadonlySet<ContestTableProviderGroups> | 'all';
   query: string;
   hideAccepted: boolean;
 };
@@ -25,21 +28,24 @@ const grades = [
 
 export function buildDifficultyGroups(
   tasks: TaskResults,
-  { contestTypes, query, hideAccepted }: DifficultyFilters,
+  { contestGroups, query, hideAccepted }: DifficultyFilters,
 ): DifficultyGroups {
+  const searchTasks = query.trim() ? filterTasksBySearch(tasks, query, tasks.length) : tasks;
   const contestTasks =
-    contestTypes === 'all'
-      ? tasks
-      : tasks.filter((task) => {
-          const contestType = classifyContest(task.contest_id);
-          return contestType !== null && contestTypes.has(contestType);
-        });
-  const searchTasks = query.trim()
-    ? filterTasksBySearch(contestTasks, query, contestTasks.length)
-    : contestTasks;
+    contestGroups === 'all'
+      ? searchTasks
+      : [
+          ...new Set(
+            [...contestGroups].flatMap((group) =>
+              contestTableProviderGroups[group]
+                .getAllProviders()
+                .flatMap((provider) => provider.filter(searchTasks)),
+            ),
+          ),
+        ];
 
   const tasksByGrade = new Map<TaskGrade, TaskResults>();
-  for (const task of searchTasks.toSorted(compareByContestIdAndTaskId)) {
+  for (const task of contestTasks.toSorted(compareByContestIdAndTaskId)) {
     const group = tasksByGrade.get(task.grade);
     if (group) {
       group.push(task);

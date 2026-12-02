@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
 
-import { ContestType } from '#lib/contests/types/contest.js';
 import { TaskGrade, type TaskResult } from '#lib/types/task.js';
 
 import { buildDifficultyGroups } from './difficulty_table';
@@ -21,12 +20,56 @@ const baseTask: TaskResult = {
 };
 
 describe('buildDifficultyGroups', () => {
+  test('applies the contest table round boundaries', () => {
+    const abc318 = { ...baseTask, contest_id: 'abc318', task_id: 'abc318_a' };
+    const abc319 = { ...baseTask, contest_id: 'abc319', task_id: 'abc319_a' };
+    const filters = {
+      contestGroups: new Set(['abc319Onwards'] as const),
+      query: '',
+      hideAccepted: false,
+    };
+
+    expect(buildDifficultyGroups([abc318, abc319], filters)[0]?.visibleTasks).toEqual([abc319]);
+  });
+
+  test('includes all providers in a combined contest group', () => {
+    const edpc = { ...baseTask, contest_id: 'dp', task_id: 'dp_a', title: 'Frog 1' };
+    const tdpc = { ...baseTask, contest_id: 'tdpc', task_id: 'tdpc_contest', title: 'Contest' };
+    const filters = {
+      contestGroups: new Set(['dps'] as const),
+      query: '',
+      hideAccepted: false,
+    };
+
+    expect(buildDifficultyGroups([baseTask, edpc, tdpc], filters)[0]?.visibleTasks).toEqual([
+      edpc,
+      tdpc,
+    ]);
+  });
+
+  test('counts overlapping provider results only once', () => {
+    const qualifier = { ...baseTask, contest_id: 'abc410', task_id: 'abc410_a' };
+    const filters = {
+      contestGroups: new Set(['abc319Onwards', 'codeQueen'] as const),
+      query: '',
+      hideAccepted: false,
+    };
+
+    expect(buildDifficultyGroups([qualifier], filters)).toEqual([
+      {
+        grade: TaskGrade.Q8,
+        matchingTasks: [qualifier],
+        visibleTasks: [qualifier],
+      },
+    ]);
+  });
+
   test('combines contest and text filters', () => {
     const frog = { ...baseTask, contest_id: 'dp', task_id: 'dp_a', title: 'Frog 1' };
     const arc = { ...baseTask, contest_id: 'arc185', task_id: 'arc185_a' };
     const tasks = [arc, frog, baseTask];
     const filters = {
-      contestTypes: new Set([ContestType.ABC, ContestType.EDPC]),
+      contestGroups: new Set(['fromAbc126ToAbc211', 'dps'] as const),
       hideAccepted: false,
     };
 
@@ -55,7 +98,7 @@ describe('buildDifficultyGroups', () => {
 
     expect(
       buildDifficultyGroups([accepted, editorial], {
-        contestTypes: 'all',
+        contestGroups: 'all',
         query: '',
         hideAccepted: true,
       }),
@@ -70,7 +113,7 @@ describe('buildDifficultyGroups', () => {
 
     expect(
       buildDifficultyGroups([pending, hard, baseTask], {
-        contestTypes: 'all',
+        contestGroups: 'all',
         query: '',
         hideAccepted: false,
       }).map((group) => group.grade),

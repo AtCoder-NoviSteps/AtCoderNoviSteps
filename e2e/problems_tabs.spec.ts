@@ -39,6 +39,23 @@ test.describe('problem list links', () => {
 });
 
 test.describe('category difficulty table', () => {
+  test('displays the same contest group labels as the contest table', async ({ page }) => {
+    await page.goto(CONTEST_URL);
+    const contestButtons = page.getByRole('button', {
+      name: /^(Filter .+|xDPC and x 24 contests)$/,
+    });
+    await expect(
+      page.getByRole('button', { name: 'Filter AtCoder Beginners Selection', exact: true }),
+    ).toHaveText('ABS');
+    const contestLabels = (await contestButtons.allTextContents()).map((label) => label.trim());
+
+    await page.getByRole('link', { name: 'カテゴリ別' }).click();
+    const categoryButtons = page
+      .getByRole('group', { name: 'コンテスト種別（複数選択可）' })
+      .getByRole('button');
+    await expect(categoryButtons).toHaveText(['ALL', ...contestLabels]);
+  });
+
   test('uses a dark surface for unattempted rows', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(DIFFICULTY_URL);
@@ -57,7 +74,7 @@ test.describe('category difficulty table', () => {
     await page.getByRole('searchbox', { name: SEARCH }).fill('dp_a');
     await expect(page.getByText('条件に一致する問題がありません。')).toBeVisible();
 
-    await page.getByRole('button', { name: 'EDPC', exact: true }).click();
+    await page.getByRole('button', { name: 'xDPC・x 24 題', exact: true }).click();
     const group = await searchForTask(page, 'dp_a');
     const row = group.getByRole('row', { name: /Frog 1/ });
     await expect(row).toBeVisible();
