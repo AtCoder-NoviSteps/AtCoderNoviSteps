@@ -16,18 +16,26 @@
   ] as const;
 </script>
 
-<nav aria-label="一覧表の表示切替" class="mb-4 border-b border-gray-200 dark:border-gray-700">
-  <ul class="flex flex-wrap gap-1">
+<nav aria-label="一覧表の表示切替" class="mb-4">
+  <ul
+    class="-mb-px flex flex-wrap items-start space-x-2 md:flex-nowrap md:gap-2 rtl:space-x-reverse"
+  >
     {#each links as link (link.id)}
       <li>
         <a
           href={resolve(`${link.path}${tagQuery}`)}
           aria-current={link.id === current ? 'page' : undefined}
-          class="block rounded-t-md border-b-2 border-transparent px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 aria-[current=page]:border-primary-600 aria-[current=page]:text-primary-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:aria-[current=page]:text-primary-300"
+          class={[
+            'block border-b-2 bg-transparent p-4 text-center text-lg font-medium',
+            link.id === current
+              ? 'border-primary-600 text-primary-600 dark:border-primary-500 dark:text-primary-500'
+              : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300',
+          ]}
         >
           {link.label}
         </a>
       </li>
     {/each}
   </ul>
+  <div class="h-px bg-gray-200 dark:bg-gray-700"></div>
 </nav>
