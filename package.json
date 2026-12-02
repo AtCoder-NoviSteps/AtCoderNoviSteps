@@ -49,7 +49,7 @@
     "lefthook": "2.2.4",
     "nock": "15.0.7",
     "oxfmt": "0.81.0",
-    "oxlint": "1.95.0",
+    "oxlint": "1.96.0",
     "pnpm": "12.25.1",
     "prisma": "5.22.0",
     "prisma-markdown": "1.0.9",
