@@ -54,21 +54,19 @@ export async function upsertVoteGradeTables(
     await upsertVoteRecord(tx, userId, taskId, grade);
     await incrementNewGradeCounter(tx, taskId, grade);
 
-    const latestCounters = await tx.votedGradeCounter.findMany({
-      where: { taskId },
-      orderBy: { grade: 'asc' },
-    });
-
     const isPending = officialGrade === TaskGrade.PENDING;
+    const voteCounts = isPending
+      ? await countVotesByGrade(tx, taskId)
+      : await tx.votedGradeCounter.findMany({ where: { taskId }, orderBy: { grade: 'asc' } });
     const minVotes = isPending ? MIN_VOTES_FOR_PROVISIONAL_GRADE : MIN_VOTES_FOR_STATISTICS;
-    const median = computeMedianGrade(latestCounters, minVotes);
+    const median = computeMedianGrade(voteCounts, minVotes);
     if (median === null) {
       return { voteChanged: true, gradeConfirmed: false };
     }
 
     await updateVoteStatistics(tx, taskId, median);
 
-    const total = latestCounters.reduce((sum, counter) => sum + counter.count, 0);
+    const total = voteCounts.reduce((sum, voteCount) => sum + voteCount.count, 0);
     const gradeConfirmed =
       isPending &&
       !existing &&
@@ -100,6 +98,17 @@ async function lockTaskGrade(tx: TxClient, taskId: string): Promise<TaskGrade | 
     SELECT "grade" FROM "task" WHERE "task_id" = ${taskId} FOR NO KEY UPDATE
   `;
   return task?.grade ?? null;
+}
+
+async function countVotesByGrade(tx: TxClient, taskId: string) {
+  // Each vote row represents one user, even if legacy counters have drifted.
+  const votes = await tx.voteGrade.groupBy({
+    by: ['grade'],
+    where: { taskId },
+    orderBy: { grade: 'asc' },
+    _count: { _all: true },
+  });
+  return votes.map(({ grade, _count }) => ({ grade, count: _count._all }));
 }
 
 async function autoConfirmTaskGrade(
