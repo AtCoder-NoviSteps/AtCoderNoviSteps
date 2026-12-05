@@ -4,6 +4,7 @@ export const users = [
   // Verified with fictional handles so verified-only features work without the real confirm API.
   { id: '1', name: 'admin', role: Roles.ADMIN, atCoderHandle: 'novisteps_admin' },
   { id: '2', name: 'guest', role: Roles.USER, atCoderHandle: 'novisteps_guest' },
+  { id: '10', name: 'vote_tester', role: Roles.USER, atCoderHandle: 'novisteps_vote_tester' },
   // Other users stay unverified so the unverified path remains testable.
   { id: '3', name: 'Alice', role: Roles.USER },
   { id: '4', name: 'Bob23', role: Roles.USER },

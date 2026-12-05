@@ -32,9 +32,10 @@ vi.mock('#lib/server/database.js', () => ({
 
 vi.mock('#features/votes/server/cache.js', () => ({
   getCachedVoteStats: (fetchFn: () => Promise<unknown>) => fetchFn(),
-  getCachedAllTasksWithVoteInfo: (fetchFn: () => Promise<unknown>) => fetchFn(),
+  getCachedAllTasksWithVoteInfo: vi.fn((fetchFn: () => Promise<unknown>) => fetchFn()),
 }));
 
+import { getCachedAllTasksWithVoteInfo } from '#features/votes/server/cache.js';
 import prisma from '#lib/server/database.js';
 
 // ---------------------------------------------------------------------------
@@ -135,6 +136,25 @@ describe('getVoteGradeStatistics', () => {
 });
 
 describe('getAllTasksWithVoteInfo', () => {
+  test('bypasses cached vote info when fresh task rows are requested', async () => {
+    mockTaskFindMany([
+      {
+        task_id: 'abc001_a',
+        contest_id: 'abc001',
+        title: 'Problem A',
+        grade: TaskGrade.Q7,
+        task_table_index: 'A',
+      },
+    ]);
+    mockVotedGradeStatisticsFindMany([]);
+    mockVotedGradeCounterFindMany([]);
+
+    const result = await getAllTasksWithVoteInfo({ fresh: true });
+
+    expect(result[0].grade).toBe(TaskGrade.Q7);
+    expect(getCachedAllTasksWithVoteInfo).not.toHaveBeenCalled();
+  });
+
   test('attaches estimatedGrade from statistics when available', async () => {
     mockTaskFindMany([
       {

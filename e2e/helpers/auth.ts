@@ -20,6 +20,11 @@ export async function loginAsUser(page: Page): Promise<void> {
   await loginAs(page, 'guest');
 }
 
+/** Logs in as the additional verified voter for grade confirmation tests. */
+export async function loginAsVoteTester(page: Page): Promise<void> {
+  await loginAs(page, 'vote_tester');
+}
+
 /** Logs in as a general user without AtCoder verification and waits for redirect to home. */
 export async function loginAsUnverifiedUser(page: Page): Promise<void> {
   await loginAs(page, 'Alice');

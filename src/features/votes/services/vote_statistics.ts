@@ -36,7 +36,13 @@ export async function getVoteGradeStatisticsForTaskIds(
   return new Map(stats.map((s) => [s.taskId, s]));
 }
 
-export async function getAllTasksWithVoteInfo(): Promise<TaskWithVoteInfo[]> {
+export async function getAllTasksWithVoteInfo({ fresh = false }: { fresh?: boolean } = {}): Promise<
+  TaskWithVoteInfo[]
+> {
+  if (fresh) {
+    return fetchAllTasksWithVoteInfo();
+  }
+
   return getCachedAllTasksWithVoteInfo(fetchAllTasksWithVoteInfo);
 }
 

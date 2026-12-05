@@ -4,10 +4,12 @@ import { sha256 } from '#lib/utils/hash.js';
 import type { VoteGradeResult } from '#features/votes/types/vote_result.js';
 import { computeMedianGrade } from '#features/votes/utils/median.js';
 import {
+  MIN_VOTES_FOR_AUTO_CONFIRMATION,
   MIN_VOTES_FOR_STATISTICS,
   MIN_VOTES_FOR_PROVISIONAL_GRADE,
 } from '#features/votes/constants/statistics.js';
 import { invalidateVoteCaches } from '#features/votes/server/cache.js';
+import { invalidateTaskCaches } from '#lib/server/tasks/cache.js';
 
 export async function getVoteGrade(userId: string, taskId: string): Promise<VoteGradeResult> {
   const voteRecord = await prisma.voteGrade.findUnique({
@@ -27,19 +29,23 @@ export async function getVoteGrade(userId: string, taskId: string): Promise<Vote
   };
 }
 
-// 概念実装（読み込み→処理を同一トランザクション内で行う）
 export async function upsertVoteGradeTables(
   userId: string,
   taskId: string,
   grade: TaskGrade,
 ): Promise<{ success: true }> {
-  const isUpdated = await prisma.$transaction(async (tx) => {
+  const { voteChanged, gradeConfirmed } = await prisma.$transaction(async (tx) => {
+    const officialGrade = await lockTaskGrade(tx, taskId);
+    if (officialGrade === null) {
+      throw new Error('Cannot vote for a missing task.');
+    }
+
     const existing = await tx.voteGrade.findUnique({
       where: { userId_taskId: { userId, taskId } },
     });
 
     if (existing?.grade === grade) {
-      return false;
+      return { voteChanged: false, gradeConfirmed: false };
     }
 
     if (existing) {
@@ -48,31 +54,33 @@ export async function upsertVoteGradeTables(
     await upsertVoteRecord(tx, userId, taskId, grade);
     await incrementNewGradeCounter(tx, taskId, grade);
 
-    const latestCounters = await tx.votedGradeCounter.findMany({
-      where: { taskId },
-      orderBy: { grade: 'asc' },
-    });
-
-    const total = latestCounters.reduce((sum, counter) => sum + counter.count, 0);
-    const taskRecord = await tx.task.findUnique({
-      where: { task_id: taskId },
-      select: { grade: true },
-    });
-    const minVotes =
-      taskRecord?.grade === TaskGrade.PENDING
-        ? MIN_VOTES_FOR_PROVISIONAL_GRADE
-        : MIN_VOTES_FOR_STATISTICS;
-    if (total < minVotes) {
-      return true;
+    const isPending = officialGrade === TaskGrade.PENDING;
+    const voteCounts = isPending
+      ? await countVotesByGrade(tx, taskId)
+      : await tx.votedGradeCounter.findMany({ where: { taskId }, orderBy: { grade: 'asc' } });
+    const minVotes = isPending ? MIN_VOTES_FOR_PROVISIONAL_GRADE : MIN_VOTES_FOR_STATISTICS;
+    const median = computeMedianGrade(voteCounts, minVotes);
+    if (median === null) {
+      return { voteChanged: true, gradeConfirmed: false };
     }
 
-    await updateVoteStatistics(tx, taskId, latestCounters, minVotes);
+    await updateVoteStatistics(tx, taskId, median);
 
-    return true;
+    const total = voteCounts.reduce((sum, voteCount) => sum + voteCount.count, 0);
+    const gradeConfirmed =
+      isPending &&
+      !existing &&
+      total >= MIN_VOTES_FOR_AUTO_CONFIRMATION &&
+      (await autoConfirmTaskGrade(tx, taskId, median));
+
+    return { voteChanged: true, gradeConfirmed };
   });
 
-  if (isUpdated) {
+  if (voteChanged) {
     invalidateVoteCaches();
+  }
+  if (gradeConfirmed) {
+    invalidateTaskCaches();
   }
 
   return { success: true };
@@ -83,7 +91,42 @@ export async function upsertVoteGradeTables(
 // ---------------------------------------------------------------------------
 
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
-type GradeCounter = { grade: TaskGrade; count: number };
+
+async function lockTaskGrade(tx: TxClient, taskId: string): Promise<TaskGrade | null> {
+  // Serialize votes for this task before reading the previous vote and counters.
+  const [task] = await tx.$queryRaw<Array<{ grade: TaskGrade }>>`
+    SELECT "grade" FROM "task" WHERE "task_id" = ${taskId} FOR NO KEY UPDATE
+  `;
+  return task?.grade ?? null;
+}
+
+async function countVotesByGrade(tx: TxClient, taskId: string) {
+  // Each vote row represents one user, even if legacy counters have drifted.
+  const votes = await tx.voteGrade.groupBy({
+    by: ['grade'],
+    where: { taskId },
+    orderBy: { grade: 'asc' },
+    _count: { _all: true },
+  });
+  return votes.map(({ grade, _count }) => ({ grade, count: _count._all }));
+}
+
+async function autoConfirmTaskGrade(
+  tx: TxClient,
+  taskId: string,
+  grade: TaskGrade,
+): Promise<boolean> {
+  const { count } = await tx.task.updateMany({
+    where: { task_id: taskId, grade: TaskGrade.PENDING },
+    data: { grade },
+  });
+  if (count === 0) {
+    return false;
+  }
+
+  await tx.taskGradeAutoConfirmation.create({ data: { taskId, grade } });
+  return true;
+}
 
 async function decrementOldGradeCounter(
   tx: TxClient,
@@ -135,14 +178,8 @@ async function incrementNewGradeCounter(
 async function updateVoteStatistics(
   tx: TxClient,
   taskId: string,
-  counters: GradeCounter[],
-  minVotes: number,
+  medianGrade: TaskGrade,
 ): Promise<void> {
-  const medianGrade = computeMedianGrade(counters, minVotes);
-  if (medianGrade === null) {
-    return;
-  }
-
   const statsId = await sha256(taskId + 'stats');
   await tx.votedGradeStatistics.upsert({
     where: { taskId },
