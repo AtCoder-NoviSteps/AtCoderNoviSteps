@@ -1,8 +1,7 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { TaskResult } from '#lib/types/task.js';
-  import type { VoteStatisticsMap } from '#features/votes/types/vote_result.js';
 
-  import VotableGrade from '#features/votes/components/VotableGrade.svelte';
   import ExternalLinkWrapper from '#lib/components/ExternalLinkWrapper.svelte';
   import UpdatingDropdown from '#lib/components/SubmissionStatus/UpdatingDropdown.svelte';
 
@@ -15,24 +14,19 @@
   interface Props {
     taskResult: TaskResult;
     isLoggedIn: boolean;
-    isAtCoderVerified: boolean;
     isShownTaskIndex: boolean;
-    voteResults: VoteStatisticsMap;
-    showNeutralBadge?: boolean;
+    gradeCell: Snippet<[TaskResult]>;
     onupdate?: (updatedTask: TaskResult) => void; // Ensure to update task result in parent component.
   }
 
   let {
     taskResult,
     isLoggedIn,
-    isAtCoderVerified,
     isShownTaskIndex,
-    voteResults,
-    showNeutralBadge = true,
+    gradeCell,
     onupdate = () => {},
   }: Props = $props();
 
-  let estimatedGrade = $derived(voteResults.get(taskResult.task_id)?.grade);
   let displayTitle = $derived(
     isShownTaskIndex
       ? buildTitleWithTaskIndex(taskResult.title, taskResult.task_table_index)
@@ -43,26 +37,13 @@
 <div
   class="flex items-center w-full pl-0 lg:pl-1 space-x-1 lg:space-x-2 text-left text-sm sm:text-md"
 >
-  {@render taskGradeLabel(taskResult)}
+  {@render gradeCell(taskResult)}
 
   <div class="flex items-center justify-between w-full min-w-0">
     {@render taskTitleAndExternalLink(taskResult)}
     {@render submissionUpdaterAndLinksOfTaskDetailPage(taskResult)}
   </div>
 </div>
-
-{#snippet taskGradeLabel(taskResult: TaskResult)}
-  <VotableGrade
-    {taskResult}
-    {isLoggedIn}
-    {isAtCoderVerified}
-    {estimatedGrade}
-    {showNeutralBadge}
-    defaultPadding={0.25}
-    defaultWidth={6}
-    reducedWidth={6}
-  />
-{/snippet}
 
 {#snippet taskTitleAndExternalLink(taskResult: TaskResult)}
   <div class="max-w-[calc(100%-1rem)] truncate">

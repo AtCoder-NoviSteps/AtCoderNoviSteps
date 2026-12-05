@@ -1,13 +1,17 @@
 <script lang="ts">
   import { Tabs } from 'flowbite-svelte';
+  import { SvelteMap } from 'svelte/reactivity';
 
-  import type { TaskResults } from '#lib/types/task.js';
+  import type { TaskGrade, TaskResult, TaskResults } from '#lib/types/task.js';
+  import { gradeDisplayModeStore } from '#features/votes/stores/grade_display_mode.svelte.js';
 
   import { compareByContestIdAndTaskId } from '#lib/utils/task.js';
 
   import HeadingOne from '#lib/components/HeadingOne.svelte';
   import ProblemListTabItem from '#lib/components/Tabs/ProblemListTabItem.svelte';
   import TaskTable from '#features/tasks/components/contest-table/TaskTable.svelte';
+  import GradeDisplaySelector from '#features/votes/components/GradeDisplaySelector.svelte';
+  import VotableGrade from '#features/votes/components/VotableGrade.svelte';
   import TaskGradeList from '#lib/components/TaskGradeList.svelte';
   import GradeGuidelineTable from '#lib/components/TaskGrades/GradeGuidelineTable.svelte';
 
@@ -22,7 +26,10 @@
 
   const isLoggedIn = $derived(data.isLoggedIn);
   const isAtCoderVerified = $derived(data.isAtCoderVerified);
-  const voteResults = $derived(data.voteResults);
+  const voteResults = $derived(
+    new SvelteMap<string, { grade: TaskGrade | null }>(data.voteResults),
+  );
+  const gradeDisplayMode = $derived(gradeDisplayModeStore.mode);
 
   function isActiveTab(currentTab: ActiveProblemListTab): boolean {
     return currentTab === activeProblemListTabStore.get();
@@ -46,7 +53,24 @@
       activeProblemList="contestTable"
       isOpen={isActiveTab('contestTable')}
     >
-      <TaskTable {taskResults} {isLoggedIn} {isAtCoderVerified} {voteResults} />
+      <div class="mx-4 mt-4 flex justify-end">
+        <GradeDisplaySelector />
+      </div>
+      <TaskTable {taskResults} {isLoggedIn}>
+        {#snippet gradeCell(taskResult: TaskResult)}
+          <VotableGrade
+            {taskResult}
+            {isLoggedIn}
+            {isAtCoderVerified}
+            mode={gradeDisplayMode}
+            voteGrade={voteResults.get(taskResult.task_id)?.grade}
+            onVoteGradeChange={(taskId, grade) => voteResults.set(taskId, { grade })}
+            defaultPadding={0.25}
+            defaultWidth={6}
+            reducedWidth={6}
+          />
+        {/snippet}
+      </TaskTable>
     </ProblemListTabItem>
 
     <!-- Grades -->

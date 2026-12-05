@@ -54,12 +54,12 @@ export async function submitVote(
 
 /**
  * Fetches the current median vote grade for a given task.
- * @returns The median grade, or null if not enough votes or request fails.
+ * @returns The median grade, null if uncomputed, or undefined if the request fails.
  */
 export async function fetchMedianVote(
   taskId: string,
   signal?: AbortSignal,
-): Promise<TaskGrade | null> {
+): Promise<TaskGrade | null | undefined> {
   try {
     const response = await fetch(
       `${getBaseUrl()}/problems/getMedianVote?taskId=${encodeURIComponent(taskId)}`,
@@ -71,13 +71,13 @@ export async function fetchMedianVote(
     );
 
     if (!response.ok) {
-      return null;
+      return undefined;
     }
 
-    const data = await response.json();
-    return isValidTaskGrade(data.grade) ? data.grade : null;
+    const grade: unknown = (await response.json())?.grade;
+    return grade === null || isValidTaskGrade(grade) ? grade : undefined;
   } catch {
-    return null;
+    return undefined;
   }
 }
 
