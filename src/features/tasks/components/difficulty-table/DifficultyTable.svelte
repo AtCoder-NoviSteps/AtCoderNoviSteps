@@ -176,7 +176,7 @@
         {#if group.visibleTasks.length === 0}
           <p class="p-3 text-sm">条件に一致する問題がありません。</p>
         {:else}
-          <Table shadow class="text-md w-full min-w-[26rem] table-fixed sm:min-w-[40rem]">
+          <Table shadow class="text-md w-full min-w-[20rem] table-fixed sm:min-w-[33rem]">
             <TableHead class="bg-gray-100 text-sm">
               <TableHeadCell scope="col" class="w-20 min-w-[5rem] sm:w-24">回答</TableHeadCell>
               <TableHeadCell
@@ -184,9 +184,6 @@
                 class="w-24 px-1 text-center whitespace-nowrap normal-case sm:w-28"
               >
                 Myグレード
-              </TableHeadCell>
-              <TableHeadCell scope="col" class="w-24 px-1 text-center whitespace-nowrap sm:w-28">
-                運営グレード
               </TableHeadCell>
               <TableHeadCell scope="col" class="truncate overflow-ellipsis pl-0 text-left sm:pl-6">
                 問題名
@@ -224,11 +221,6 @@
                   <TableBodyCell class="px-1 py-2 sm:px-3">
                     <div class="flex justify-center">
                       {@render gradeCell(task, myGrades.get(task.task_id) ?? null)}
-                    </div>
-                  </TableBodyCell>
-                  <TableBodyCell class="px-1 py-2 sm:px-3">
-                    <div class="flex justify-center">
-                      <GradeLabel taskGrade={task.grade} defaultPadding={0.25} />
                     </div>
                   </TableBodyCell>
                   <TableBodyCell class="truncate pl-0 text-left sm:pl-6">

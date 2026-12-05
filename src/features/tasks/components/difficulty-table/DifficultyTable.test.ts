@@ -6,7 +6,7 @@ import { TaskGrade, type TaskResult } from '#lib/types/task.js';
 
 import DifficultyTable from './DifficultyTable.svelte';
 
-test('uses the original table palette, row spacing and borders', () => {
+test('uses the original styling for the four difficulty table columns', () => {
   const task: TaskResult = {
     contest_id: 'abc315',
     task_table_index: 'A',
@@ -30,6 +30,9 @@ test('uses the original table palette, row spacing and borders', () => {
   });
 
   expect(body).toContain('tcdr');
+  expect(body).toContain('aria-label="難易度 10Q"');
+  expect(body).not.toContain('運営グレード');
+  expect(body.match(/<td\b/g)).toHaveLength(4);
   const header = body.match(/<thead[^>]+class="([^"]+)"/)?.[1]?.split(' ');
   const row = body.match(/<tbody[^>]*>[\s\S]*?<tr[^>]+class="([^"]+)"/)?.[1]?.split(' ');
 
