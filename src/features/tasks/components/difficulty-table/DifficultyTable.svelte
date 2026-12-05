@@ -174,7 +174,9 @@
 
       <div class="overflow-auto rounded-md border border-gray-200 dark:border-gray-100">
         {#if group.visibleTasks.length === 0}
-          <p class="p-3 text-sm">条件に一致する問題がありません。</p>
+          <p class="p-3 text-sm text-gray-700 dark:text-gray-300">
+            条件に一致する問題がありません。
+          </p>
         {:else}
           <Table shadow class="text-md w-full min-w-[20rem] table-fixed sm:min-w-[33rem]">
             <TableHead class="bg-gray-100 text-sm">
@@ -249,7 +251,9 @@
     </AccordionItem>
   </Accordion>
 {:else}
-  <p role="status" class="py-3 text-sm">条件に一致する問題がありません。</p>
+  <p role="status" class="py-3 text-sm text-gray-700 dark:text-gray-300">
+    条件に一致する問題がありません。
+  </p>
 {/each}
 
 <UpdatingModal bind:this={updatingModal} {isLoggedIn} />

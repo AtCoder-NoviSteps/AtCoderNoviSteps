@@ -6,6 +6,10 @@ import { TaskGrade, type TaskResult } from '#lib/types/task.js';
 
 import DifficultyTable from './DifficultyTable.svelte';
 
+const gradeCell = createRawSnippet<[TaskResult, TaskGrade | null]>(() => ({
+  render: () => '<span>−</span>',
+}));
+
 test('uses the original styling for the four difficulty table columns', () => {
   const task: TaskResult = {
     contest_id: 'abc315',
@@ -21,10 +25,6 @@ test('uses the original styling for the four difficulty table columns', () => {
     is_ac: false,
     updated_at: new Date(0),
   };
-  const gradeCell = createRawSnippet<[TaskResult, TaskGrade | null]>(() => ({
-    render: () => '<span>−</span>',
-  }));
-
   const { body } = render(DifficultyTable, {
     props: { taskResults: [task], myGrades: new Map(), isLoggedIn: false, gradeCell },
   });
@@ -42,4 +42,15 @@ test('uses the original styling for the four difficulty table columns', () => {
   expect(row).toEqual(expect.arrayContaining(['bg-white', 'dark:bg-gray-800', 'border-b']));
   expect(body).toContain('rounded-md border border-gray-200 dark:border-gray-100');
   expect(body).toMatch(/<td[^>]+class="[^"]*sm:pt-3/);
+});
+
+test('uses readable colors for the empty difficulty table', () => {
+  const { body } = render(DifficultyTable, {
+    props: { taskResults: [], myGrades: new Map(), isLoggedIn: false, gradeCell },
+  });
+
+  const status = body.match(/<p role="status" class="([^"]+)"/);
+  expect(status?.[1]?.split(' ')).toEqual(
+    expect.arrayContaining(['text-gray-700', 'dark:text-gray-300']),
+  );
 });
