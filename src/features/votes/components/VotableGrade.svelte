@@ -33,6 +33,7 @@
     isAtCoderVerified: boolean;
     mode: GradeDisplayMode;
     voteGrade?: TaskGrade | null;
+    onVoteGradeChange?: (taskId: string, grade: TaskGrade | null) => void;
     defaultPadding?: number;
     defaultWidth?: number;
     reducedWidth?: number;
@@ -44,6 +45,7 @@
     isAtCoderVerified,
     mode,
     voteGrade,
+    onVoteGradeChange,
     defaultPadding = 1,
     defaultWidth = 10,
     reducedWidth = 8,
@@ -143,6 +145,7 @@
       const medianGrade = await fetchMedianVote(taskId, signal);
       if (!signal?.aborted && medianGrade !== undefined) {
         latestMedianGrade = medianGrade;
+        onVoteGradeChange?.(taskId, medianGrade);
       }
     } catch (error) {
       console.error('Failed to update vote:', error);

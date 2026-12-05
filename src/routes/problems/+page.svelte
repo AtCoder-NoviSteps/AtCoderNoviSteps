@@ -1,7 +1,8 @@
 <script lang="ts">
   import { Tabs } from 'flowbite-svelte';
+  import { SvelteMap } from 'svelte/reactivity';
 
-  import type { TaskResult, TaskResults } from '#lib/types/task.js';
+  import type { TaskGrade, TaskResult, TaskResults } from '#lib/types/task.js';
   import { gradeDisplayModeStore } from '#features/votes/stores/grade_display_mode.svelte.js';
 
   import { compareByContestIdAndTaskId } from '#lib/utils/task.js';
@@ -25,7 +26,9 @@
 
   const isLoggedIn = $derived(data.isLoggedIn);
   const isAtCoderVerified = $derived(data.isAtCoderVerified);
-  const voteResults = $derived(data.voteResults);
+  const voteResults = $derived(
+    new SvelteMap<string, { grade: TaskGrade | null }>(data.voteResults),
+  );
   const gradeDisplayMode = $derived(gradeDisplayModeStore.mode);
 
   function isActiveTab(currentTab: ActiveProblemListTab): boolean {
@@ -61,6 +64,7 @@
             {isAtCoderVerified}
             mode={gradeDisplayMode}
             voteGrade={voteResults.get(taskResult.task_id)?.grade}
+            onVoteGradeChange={(taskId, grade) => voteResults.set(taskId, { grade })}
             defaultPadding={0.25}
             defaultWidth={6}
             reducedWidth={6}
