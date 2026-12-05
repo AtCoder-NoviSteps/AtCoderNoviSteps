@@ -105,6 +105,7 @@ function makeCounterRecord(
 describe('getVoteGradeStatistics', () => {
   test('returns an empty Map when no statistics exist', async () => {
     mockVotedGradeStatisticsFindMany([]);
+    mockVotedGradeCounterFindMany([]);
 
     const result = await getVoteGradeStatistics();
 
@@ -114,6 +115,7 @@ describe('getVoteGradeStatistics', () => {
   test('maps each taskId to its statistics record', async () => {
     const stat = makeStatisticsRecord({ taskId: 'abc001_a', grade: TaskGrade.Q5 });
     mockVotedGradeStatisticsFindMany([stat]);
+    mockVotedGradeCounterFindMany([]);
 
     const result = await getVoteGradeStatistics();
 
@@ -126,11 +128,28 @@ describe('getVoteGradeStatistics', () => {
       makeStatisticsRecord({ id: 'stats-abc002_a', taskId: 'abc002_a', grade: TaskGrade.D1 }),
     ];
     mockVotedGradeStatisticsFindMany(records);
+    mockVotedGradeCounterFindMany([]);
 
     const result = await getVoteGradeStatistics();
 
     expect(result.size).toBe(2);
     expect(result.get('abc002_a')?.grade).toBe(TaskGrade.D1);
+  });
+
+  test('includes tasks with one or two votes before statistics are stored', async () => {
+    mockVotedGradeStatisticsFindMany([]);
+    mockVotedGradeCounterFindMany([
+      makeCounterRecord({ taskId: 'abc002_a', grade: TaskGrade.Q8 }),
+      makeCounterRecord({ taskId: 'abc001_a', grade: TaskGrade.Q7 }),
+      makeCounterRecord({ taskId: 'abc002_a', grade: TaskGrade.Q4 }),
+    ]);
+
+    expect(await getVoteGradeStatistics()).toEqual(
+      new Map([
+        ['abc001_a', { grade: TaskGrade.Q7 }],
+        ['abc002_a', { grade: TaskGrade.Q6 }],
+      ]),
+    );
   });
 });
 
@@ -299,20 +318,29 @@ describe('getVoteGradeStatisticsForTaskIds', () => {
 
     expect(result.size).toBe(0);
     expect(prisma.votedGradeStatistics.findMany).not.toHaveBeenCalled();
+    expect(prisma.votedGradeCounter.findMany).not.toHaveBeenCalled();
   });
 
   test('queries with a WHERE IN filter for the given taskIds', async () => {
     mockVotedGradeStatisticsFindMany([]);
+    mockVotedGradeCounterFindMany([]);
 
     await getVoteGradeStatisticsForTaskIds(['abc001_a', 'abc002_a']);
 
-    expect(prisma.votedGradeStatistics.findMany).toHaveBeenCalledWith({
-      where: { taskId: { in: ['abc001_a', 'abc002_a'] } },
-    });
+    expect(prisma.votedGradeStatistics.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { taskId: { in: ['abc001_a', 'abc002_a'] } } }),
+    );
+    expect(prisma.votedGradeCounter.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { taskId: { in: ['abc001_a', 'abc002_a'] }, count: { gt: 0 } },
+        orderBy: { grade: 'asc' },
+      }),
+    );
   });
 
   test('returns an empty Map when no matching statistics exist', async () => {
     mockVotedGradeStatisticsFindMany([]);
+    mockVotedGradeCounterFindMany([]);
 
     const result = await getVoteGradeStatisticsForTaskIds(['abc001_a']);
 
@@ -322,6 +350,7 @@ describe('getVoteGradeStatisticsForTaskIds', () => {
   test('maps each taskId to its statistics record', async () => {
     const stat = makeStatisticsRecord({ taskId: 'abc001_a', grade: TaskGrade.Q5 });
     mockVotedGradeStatisticsFindMany([stat]);
+    mockVotedGradeCounterFindMany([]);
 
     const result = await getVoteGradeStatisticsForTaskIds(['abc001_a']);
 
@@ -334,10 +363,26 @@ describe('getVoteGradeStatisticsForTaskIds', () => {
       makeStatisticsRecord({ id: 'stats-abc002_a', taskId: 'abc002_a', grade: TaskGrade.D1 }),
     ];
     mockVotedGradeStatisticsFindMany(records);
+    mockVotedGradeCounterFindMany([]);
 
     const result = await getVoteGradeStatisticsForTaskIds(['abc001_a', 'abc002_a']);
 
     expect(result.size).toBe(2);
     expect(result.get('abc002_a')?.grade).toBe(TaskGrade.D1);
+  });
+
+  test('returns the current median for requested tasks', async () => {
+    mockVotedGradeStatisticsFindMany([makeStatisticsRecord({ grade: TaskGrade.Q5 })]);
+    mockVotedGradeCounterFindMany([
+      makeCounterRecord({ grade: TaskGrade.Q10 }),
+      makeCounterRecord({ taskId: 'abc002_a', grade: TaskGrade.D1 }),
+    ]);
+
+    expect(await getVoteGradeStatisticsForTaskIds(['abc001_a', 'abc002_a'])).toEqual(
+      new Map([
+        ['abc001_a', { grade: TaskGrade.Q10 }],
+        ['abc002_a', { grade: TaskGrade.D1 }],
+      ]),
+    );
   });
 });

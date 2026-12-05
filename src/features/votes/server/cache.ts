@@ -1,19 +1,18 @@
 import { Cache } from '#lib/clients/cache.js';
 
-import type { VotedGradeStatistics } from '@prisma/client';
-
 import type { TaskWithVoteInfo } from '#features/votes/services/vote_statistics.js';
+import type { VoteStatisticsMap } from '#features/votes/types/vote_result.js';
 
 const VOTE_STATS_TTL_MS = 10 * 60 * 1000;
 const VOTE_STATS_KEY = 'vote_grade_statistics';
 const ALL_TASKS_WITH_VOTE_INFO_KEY = 'all_tasks_with_vote_info';
 
-const voteStatsCache = new Cache<Map<string, VotedGradeStatistics>>(VOTE_STATS_TTL_MS);
+const voteStatsCache = new Cache<VoteStatisticsMap>(VOTE_STATS_TTL_MS);
 const allTasksWithVoteInfoCache = new Cache<TaskWithVoteInfo[]>(VOTE_STATS_TTL_MS);
 
 export function getCachedVoteStats(
-  fetchFn: () => Promise<Map<string, VotedGradeStatistics>>,
-): Promise<Map<string, VotedGradeStatistics>> {
+  fetchFn: () => Promise<VoteStatisticsMap>,
+): Promise<VoteStatisticsMap> {
   return voteStatsCache.getOrFetch(VOTE_STATS_KEY, fetchFn);
 }
 
