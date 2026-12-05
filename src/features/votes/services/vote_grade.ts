@@ -27,6 +27,14 @@ export async function getVoteGrade(userId: string, taskId: string): Promise<Vote
   };
 }
 
+export async function getVoteGradesByUser(userId: string): Promise<Map<string, TaskGrade>> {
+  const votes = await prisma.voteGrade.findMany({
+    where: { userId },
+    select: { taskId: true, grade: true },
+  });
+  return new Map(votes.map(({ taskId, grade }) => [taskId, grade]));
+}
+
 // 概念実装（読み込み→処理を同一トランザクション内で行う）
 export async function upsertVoteGradeTables(
   userId: string,
@@ -34,6 +42,11 @@ export async function upsertVoteGradeTables(
   grade: TaskGrade,
 ): Promise<{ success: true }> {
   const isUpdated = await prisma.$transaction(async (tx) => {
+    const officialGrade = await lockTaskGrade(tx, taskId);
+    if (!officialGrade) {
+      throw new Error('Task not found.');
+    }
+
     const existing = await tx.voteGrade.findUnique({
       where: { userId_taskId: { userId, taskId } },
     });
@@ -48,26 +61,35 @@ export async function upsertVoteGradeTables(
     await upsertVoteRecord(tx, userId, taskId, grade);
     await incrementNewGradeCounter(tx, taskId, grade);
 
-    const latestCounters = await tx.votedGradeCounter.findMany({
-      where: { taskId },
-      orderBy: { grade: 'asc' },
-    });
+    await refreshVoteStatistics(tx, taskId, officialGrade);
+    return true;
+  });
 
-    const total = latestCounters.reduce((sum, counter) => sum + counter.count, 0);
-    const taskRecord = await tx.task.findUnique({
-      where: { task_id: taskId },
-      select: { grade: true },
-    });
-    const minVotes =
-      taskRecord?.grade === TaskGrade.PENDING
-        ? MIN_VOTES_FOR_PROVISIONAL_GRADE
-        : MIN_VOTES_FOR_STATISTICS;
-    if (total < minVotes) {
-      return true;
+  if (isUpdated) {
+    invalidateVoteCaches();
+  }
+
+  return { success: true };
+}
+
+export async function removeVoteGrade(userId: string, taskId: string): Promise<{ success: true }> {
+  const isUpdated = await prisma.$transaction(async (tx) => {
+    const officialGrade = await lockTaskGrade(tx, taskId);
+    if (!officialGrade) {
+      return false;
     }
 
-    await updateVoteStatistics(tx, taskId, latestCounters, minVotes);
+    const where = { userId_taskId: { userId, taskId } };
+    const existing = await tx.voteGrade.findUnique({ where });
+    if (!existing) {
+      return false;
+    }
 
+    await tx.voteGrade.delete({ where });
+    await decrementOldGradeCounter(tx, taskId, existing.grade);
+    if (!(await refreshVoteStatistics(tx, taskId, officialGrade))) {
+      await tx.votedGradeStatistics.deleteMany({ where: { taskId } });
+    }
     return true;
   });
 
@@ -83,7 +105,14 @@ export async function upsertVoteGradeTables(
 // ---------------------------------------------------------------------------
 
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
-type GradeCounter = { grade: TaskGrade; count: number };
+
+async function lockTaskGrade(tx: TxClient, taskId: string): Promise<TaskGrade | null> {
+  // A vote change and its counters must be serialized with other writes for the same task.
+  const [task] = await tx.$queryRaw<{ grade: TaskGrade }[]>`
+    SELECT "grade" FROM "task" WHERE "task_id" = ${taskId} FOR NO KEY UPDATE
+  `;
+  return task?.grade ?? null;
+}
 
 async function decrementOldGradeCounter(
   tx: TxClient,
@@ -132,15 +161,22 @@ async function incrementNewGradeCounter(
   });
 }
 
-async function updateVoteStatistics(
+async function refreshVoteStatistics(
   tx: TxClient,
   taskId: string,
-  counters: GradeCounter[],
-  minVotes: number,
-): Promise<void> {
+  officialGrade: TaskGrade,
+): Promise<boolean> {
+  const counters = await tx.votedGradeCounter.findMany({
+    where: { taskId },
+    orderBy: { grade: 'asc' },
+  });
+  const minVotes =
+    officialGrade === TaskGrade.PENDING
+      ? MIN_VOTES_FOR_PROVISIONAL_GRADE
+      : MIN_VOTES_FOR_STATISTICS;
   const medianGrade = computeMedianGrade(counters, minVotes);
   if (medianGrade === null) {
-    return;
+    return false;
   }
 
   const statsId = await sha256(taskId + 'stats');
@@ -156,4 +192,5 @@ async function updateVoteStatistics(
       updatedAt: new Date(),
     },
   });
+  return true;
 }

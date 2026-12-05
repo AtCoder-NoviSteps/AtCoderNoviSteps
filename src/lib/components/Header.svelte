@@ -18,10 +18,13 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
   import { PRODUCT_NAME } from '#lib/constants/product-info.js';
-  import { navbarDashboardLinks, navbarLinks } from '#lib/constants/navbar-links.js';
+  import { navbarDashboardLinks, navbarLinks, PROBLEMS_PAGE } from '#lib/constants/navbar-links.js';
   import { externalLinks } from '#lib/constants/external-links.js';
 
-  let activeUrl = $derived(page.url.pathname);
+  const isProblemListSubpage = $derived(
+    page.route.id === '/problems/difficulty' || page.route.id === '/problems/grade-guidelines',
+  );
+  const activeUrl = $derived(isProblemListSubpage ? PROBLEMS_PAGE : page.url.pathname);
 
   // For Modal
   let isOpenModalForLogout = $state(false);
@@ -60,6 +63,11 @@
     {#each navbarLinks as navbarLink (navbarLink.path)}
       <NavLi
         href={navbarLink.path}
+        aria-current={navbarLink.path === activeUrl
+          ? isProblemListSubpage
+            ? 'location'
+            : 'page'
+          : undefined}
         class="flex items-center"
         activeClass="bg-primary-800 text-white md:bg-transparent md:text-primary-700 md:dark:text-primary-500 dark:hover:text-white md:hover:text-primary-700 md:dark:hover:text-white"
       >

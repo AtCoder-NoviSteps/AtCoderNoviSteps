@@ -1,0 +1,62 @@
+import { describe, expect, test, vi } from 'vitest';
+
+import { getVoteGradesByUser } from '#features/votes/services/vote_grade.js';
+import { getTaskResults, getTasksWithTagIds } from '#lib/services/task_results.js';
+import { TaskGrade } from '#lib/types/task.js';
+
+import { load } from './+page.server';
+
+vi.mock('#features/votes/services/vote_grade.js', () => ({
+  getVoteGradesByUser: vi.fn(),
+}));
+
+vi.mock('#features/votes/actions/vote_actions.js', () => ({
+  voteAbsoluteGrade: vi.fn(),
+  removeVoteGrade: vi.fn(),
+}));
+
+vi.mock('#lib/services/task_results.js', () => ({
+  getTaskResults: vi.fn().mockResolvedValue([]),
+  getTasksWithTagIds: vi.fn().mockResolvedValue([]),
+}));
+
+function createEvent(userId?: string, search = '') {
+  const setHeaders = vi.fn();
+  const event = {
+    locals: {
+      auth: { validate: vi.fn().mockResolvedValue(userId ? { user: { userId } } : null) },
+      user: userId ? { is_validated: true } : undefined,
+    },
+    url: new URL(`https://novisteps.example/problems/difficulty${search}`),
+    setHeaders,
+  } as unknown as Parameters<typeof load>[0];
+  return { event, setHeaders };
+}
+
+describe('difficulty table load', () => {
+  test('loads no personal votes for anonymous requests', async () => {
+    const { event } = createEvent();
+
+    expect(await load(event)).toMatchObject({
+      myGrades: new Map(),
+      isLoggedIn: false,
+      isAtCoderVerified: false,
+    });
+    expect(getVoteGradesByUser).not.toHaveBeenCalled();
+    expect(getTaskResults).toHaveBeenCalledExactlyOnceWith(undefined);
+  });
+
+  test("loads the session user's grades without using a shared cache", async () => {
+    const { event, setHeaders } = createEvent('user-42', '?tagIds=sorting');
+    vi.mocked(getVoteGradesByUser).mockResolvedValue(new Map([['abc315_a', TaskGrade.Q6]]));
+
+    expect(await load(event)).toMatchObject({
+      myGrades: new Map([['abc315_a', TaskGrade.Q6]]),
+      isLoggedIn: true,
+      isAtCoderVerified: true,
+    });
+    expect(getVoteGradesByUser).toHaveBeenCalledExactlyOnceWith('user-42');
+    expect(getTasksWithTagIds).toHaveBeenCalledExactlyOnceWith('sorting', 'user-42');
+    expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'private, no-store' });
+  });
+});
