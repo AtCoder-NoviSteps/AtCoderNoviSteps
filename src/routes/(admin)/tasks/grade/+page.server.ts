@@ -21,10 +21,9 @@ const acknowledgementSchema = z.object({ id: z.string().trim().min(1) });
 export const load: PageServerLoad = async ({ locals, url }) => {
   await validateAdminAccess(locals, url);
 
-  const [tasks, confirmations] = await Promise.all([
-    getAllTasksWithVoteInfo(),
-    getUnacknowledgedGradeAutoConfirmations(),
-  ]);
+  const confirmations = await getUnacknowledgedGradeAutoConfirmations();
+  // Read the table after the alerts so every displayed confirmation has already been committed.
+  const tasks = await getAllTasksWithVoteInfo({ fresh: true });
 
   return { tasks, confirmations };
 };

@@ -49,7 +49,7 @@ beforeEach(() => {
   vi.mocked(getAllTasksWithVoteInfo).mockResolvedValue([]);
 });
 
-test('loads the pending confirmation alerts for an administrator', async () => {
+test('loads fresh task rows after reading pending alerts for an administrator', async () => {
   const confirmation = {
     id: 'confirmation-1',
     taskId: 'abc431_a',
@@ -58,12 +58,22 @@ test('loads the pending confirmation alerts for an administrator', async () => {
     acknowledgedAt: null,
     task: { title: 'A. Robot' },
   };
-  vi.mocked(getUnacknowledgedGradeAutoConfirmations).mockResolvedValue([confirmation]);
+  let alertsRead = false;
+  vi.mocked(getUnacknowledgedGradeAutoConfirmations).mockImplementation(async () => {
+    await Promise.resolve();
+    alertsRead = true;
+    return [confirmation];
+  });
+  vi.mocked(getAllTasksWithVoteInfo).mockImplementation(async () => {
+    expect(alertsRead).toBe(true);
+    return [];
+  });
 
   await expect(load(makeLoadEvent())).resolves.toEqual({
     tasks: [],
     confirmations: [confirmation],
   });
+  expect(getAllTasksWithVoteInfo).toHaveBeenCalledExactlyOnceWith({ fresh: true });
 });
 
 test('denies notification access and acknowledgement to non-admin users', async () => {
@@ -76,6 +86,7 @@ test('denies notification access and acknowledgement to non-admin users', async 
   ).rejects.toBe(denied);
 
   expect(getUnacknowledgedGradeAutoConfirmations).not.toHaveBeenCalled();
+  expect(getAllTasksWithVoteInfo).not.toHaveBeenCalled();
   expect(acknowledgeGradeAutoConfirmation).not.toHaveBeenCalled();
 });
 
