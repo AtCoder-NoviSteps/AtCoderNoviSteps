@@ -1,5 +1,5 @@
 import { default as prisma } from '#lib/server/database.js';
-import { getCachedVoteStats, getCachedAllTasksWithVoteInfo } from '#features/votes/server/cache.js';
+import { getCachedAllTasksWithVoteInfo } from '#features/votes/server/cache.js';
 import { computeMedianGrade } from '#features/votes/utils/median.js';
 
 import type { VoteStatisticsMap } from '#features/votes/types/vote_result.js';
@@ -19,7 +19,7 @@ export type TaskWithVoteInfo = {
 };
 
 export async function getVoteGradeStatistics(): Promise<VoteStatisticsMap> {
-  return getCachedVoteStats(loadVoteGradesForDisplay);
+  return loadVoteGradesForDisplay();
 }
 
 export async function getVoteGradeStatisticsForTaskIds(

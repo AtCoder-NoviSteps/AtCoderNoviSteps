@@ -1,6 +1,7 @@
-import { describe, test, expect, vi } from 'vitest';
+import { afterAll, beforeEach, describe, test, expect, vi } from 'vitest';
 
 import { TaskGrade } from '@prisma/client';
+import { disposeVoteCaches, invalidateVoteCaches } from '#features/votes/server/cache.js';
 
 import {
   getVoteGradeStatistics,
@@ -30,12 +31,10 @@ vi.mock('#lib/server/database.js', () => ({
   },
 }));
 
-vi.mock('#features/votes/server/cache.js', () => ({
-  getCachedVoteStats: (fetchFn: () => Promise<unknown>) => fetchFn(),
-  getCachedAllTasksWithVoteInfo: (fetchFn: () => Promise<unknown>) => fetchFn(),
-}));
-
 import prisma from '#lib/server/database.js';
+
+beforeEach(() => invalidateVoteCaches());
+afterAll(() => disposeVoteCaches());
 
 // ---------------------------------------------------------------------------
 // Type aliases
@@ -150,6 +149,15 @@ describe('getVoteGradeStatistics', () => {
         ['abc002_a', { grade: TaskGrade.Q6 }],
       ]),
     );
+  });
+
+  test('returns the first vote on the next load without local invalidation', async () => {
+    mockVotedGradeStatisticsFindMany([]);
+    mockVotedGradeCounterFindMany([]);
+    expect(await getVoteGradeStatistics()).toEqual(new Map());
+
+    mockVotedGradeCounterFindMany([makeCounterRecord({ grade: TaskGrade.Q7 })]);
+    expect((await getVoteGradeStatistics()).get('abc001_a')?.grade).toBe(TaskGrade.Q7);
   });
 });
 
