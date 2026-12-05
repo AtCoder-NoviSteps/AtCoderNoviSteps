@@ -1,13 +1,13 @@
 # 自動グレード確定のレビュー修正
 
-管理画面で確定通知と一覧に異なるグレードが出る問題と、既存カウンターのずれが確定条件と中央値に影響する問題を直す。
+## 決定事項
 
-## フェーズ1 管理画面で最新の結果を読む
+旧投票処理（`7735bbce`）では、同じユーザーの並行リクエストがそれぞれ未投票と判断し、1件の投票行に対してカウンターを2回加算できた。PENDING の問題では、タスクをロックしたトランザクション内で `VoteGrade` をグレード別に集計し、暫定グレードと3人の自動確定を判定する。過少計上でも確定できるように、カウンターによる事前判定は採用しなかった。
 
-- サービス層は既存の `getAllTasksWithVoteInfo` とその取得処理を再利用し、`getAllTasksWithVoteInfo(options?: { fresh?: boolean })` で管理画面から直接 DB を読む。テスト名は `bypasses cached vote info when fresh task rows are requested`。
-- ルート層は既存の `getUnacknowledgedGradeAutoConfirmations` の完了後、一覧を直接 DB から読む。テスト名は `loads fresh task rows after reading pending alerts for an administrator`。通知より先に一覧を読むと両クエリ間の確定が反映されないため、公開投票一覧向けのキャッシュを維持して管理画面でのみ読み込み順を変える。
+管理画面では通知の取得後に一覧を DB から読む。通知と一覧の並列取得では、二つの読み取りの間の確定により通知だけが反映され得る。管理画面のために共有キャッシュを変更する案は、公開投票一覧まで影響するため採用しなかった。
 
-## フェーズ2 実投票から確定条件と中央値を求める
+## 検証と残件
 
-- 投票サービス層はタスクをロックして投票を書き込んだ後、PENDING なら `VoteGrade` をグレード順に集計し、既存の `computeMedianGrade` で暫定値と自動確定を判定する。確定済みなら既存のカウンター集計を使う。テスト名は `leaves the official grade pending when a legacy counter overstates two voters` と `confirms the median of three vote records despite skewed counters`。
-- カウンターで判定してから実投票を照合する案は、過少計上時に確定を取りこぼすため採用しない。既存データの書き換えとインデックス追加は今回の対象外とする。
+修正前に、実投票2件での誤確定、3票での中央値のずれ、管理画面のキャッシュ参照と読み込み順の回帰テストが失敗することを確認した。修正後はユニットテスト3131件、型チェック、変更ファイルの書式チェック、oxlint、ESLint、Vite の本番ビルド、コミット差分の空白チェックが通過した。
+
+実 DB 上の同時投票、投票レコード集計の実行計画、ブラウザでの通知操作は未検証。今回は既存 Prisma Client を使ってビルドした。
