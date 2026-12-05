@@ -54,7 +54,7 @@
           return;
         }
 
-        await update();
+        await update({ navigate: false });
         errorMessageStore.setAndClearAfterTimeout(null);
         isOpenModal = false;
       } catch (error) {

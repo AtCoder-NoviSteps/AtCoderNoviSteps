@@ -37,7 +37,7 @@
     return async ({ result, update }) => {
       try {
         if (result.type === 'success') {
-          await update({ reset: false });
+          await update({ reset: false, navigate: false });
           isOpen = false;
         } else {
           errorMessage = '投票を保存できませんでした。';

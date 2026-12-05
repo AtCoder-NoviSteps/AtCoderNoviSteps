@@ -4,6 +4,8 @@ import { loginAsUser } from './helpers/auth';
 
 const CONTEST_URL = '/problems';
 const DIFFICULTY_URL = '/problems/difficulty';
+const TAGGED_DIFFICULTY_URL = `${DIFFICULTY_URL}?tagIds=1`;
+const TAGGED_TASK_ID = 'abc323_d';
 const SEARCH = '問題名・問題ID・出典で検索';
 
 function gradeHeading(group: Locator) {
@@ -101,11 +103,12 @@ test.describe('category difficulty table', () => {
     await expect(row.getByRole('button', { name: /Myグレード/ })).not.toBeVisible();
   });
 
-  test('hides AC rows without changing group progress', async ({ page }) => {
+  test('hides AC rows without changing group progress or tag filters', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
     await loginAsUser(page);
-    await page.goto(DIFFICULTY_URL);
-    const group = await searchForTask(page, 'abc315_a');
-    const row = group.getByRole('row', { name: /tcdr/ });
+    await page.goto(TAGGED_DIFFICULTY_URL);
+    const group = await searchForTask(page, TAGGED_TASK_ID);
+    const row = group.getByRole('row', { name: /Merge Slimes/ });
     const previousStatus = (await row.getByRole('img').getAttribute('alt')) ?? '未挑戦';
 
     await row.getByRole('button', { name: /回答状況を変更/ }).click();
@@ -113,39 +116,50 @@ test.describe('category difficulty table', () => {
     await select.selectOption({ label: 'AC' });
     await page.getByRole('button', { name: '回答を更新' }).click();
     await expect(row.getByRole('img')).toHaveAttribute('alt', 'AC');
+    await expect(page).toHaveURL(TAGGED_DIFFICULTY_URL);
 
     const hideAccepted = page.getByRole('checkbox', { name: 'AC の問題を非表示' });
     await hideAccepted.check();
     await expect(row).toHaveCount(0);
     await expect(gradeHeading(group)).toContainText('1 / 1');
+    const emptyTextColor = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--color-gray-300').trim(),
+    );
+    await expect(group.getByText('条件に一致する問題がありません。')).toHaveCSS(
+      'color',
+      emptyTextColor,
+    );
 
     await hideAccepted.uncheck();
     await row.getByRole('button', { name: /回答状況を変更/ }).click();
     await select.selectOption({ label: previousStatus });
     await page.getByRole('button', { name: '回答を更新' }).click();
     await expect(row.getByRole('img')).toHaveAttribute('alt', previousStatus);
+    await expect(page).toHaveURL(TAGGED_DIFFICULTY_URL);
   });
 
-  test('edits and cancels My grade without changing the official grouping', async ({ page }) => {
+  test('edits and cancels My grade without changing the group or tag filters', async ({ page }) => {
     await loginAsUser(page);
-    await page.goto(DIFFICULTY_URL);
-    const group = await searchForTask(page, 'abc184_a');
-    const row = group.getByRole('row', { name: /Determinant/ });
+    await page.goto(TAGGED_DIFFICULTY_URL);
+    const group = await searchForTask(page, TAGGED_TASK_ID);
+    const row = group.getByRole('row', { name: /Merge Slimes/ });
     const myGrade = row.getByRole('button', { name: /Myグレードを変更/ });
     const dialog = page.getByRole('dialog', { name: 'Myグレードを変更' });
 
     await myGrade.press('Enter');
-    await dialog.getByRole('button', { name: '8Q', exact: true }).click();
-    await expect(myGrade).toHaveText('8Q');
-    await expect(gradeHeading(group)).toContainText('9Q');
+    await dialog.getByRole('button', { name: '3Q', exact: true }).click();
+    await expect(myGrade).toHaveText('3Q');
+    await expect(gradeHeading(group)).toContainText('2Q');
+    await expect(page).toHaveURL(TAGGED_DIFFICULTY_URL);
 
     await page.reload();
-    await searchForTask(page, 'abc184_a');
-    await expect(myGrade).toHaveText('8Q');
+    await searchForTask(page, TAGGED_TASK_ID);
+    await expect(myGrade).toHaveText('3Q');
 
     await myGrade.click();
     await dialog.getByRole('button', { name: '投票を取り消す' }).click();
     await expect(myGrade).toHaveText('−');
-    await expect(gradeHeading(group)).toContainText('9Q');
+    await expect(gradeHeading(group)).toContainText('2Q');
+    await expect(page).toHaveURL(TAGGED_DIFFICULTY_URL);
   });
 });
