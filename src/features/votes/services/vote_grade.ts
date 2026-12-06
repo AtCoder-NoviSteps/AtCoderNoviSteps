@@ -17,10 +17,12 @@ export async function getVoteGrade(userId: string, taskId: string): Promise<Vote
   });
   let voted = false;
   let grade = null;
+
   if (voteRecord !== null) {
     voted = true;
     grade = voteRecord.grade;
   }
+
   return {
     voted: voted,
     grade: grade,
@@ -32,70 +34,48 @@ export async function getVoteGradesByUser(userId: string): Promise<Map<string, T
     where: { userId },
     select: { taskId: true, grade: true },
   });
+
   return new Map(votes.map(({ taskId, grade }) => [taskId, grade]));
 }
 
-// 概念実装（読み込み→処理を同一トランザクション内で行う）
 export async function upsertVoteGradeTables(
   userId: string,
   taskId: string,
   grade: TaskGrade,
 ): Promise<{ success: true }> {
-  const isUpdated = await prisma.$transaction(async (tx) => {
-    const officialGrade = await lockTaskGrade(tx, taskId);
-    if (!officialGrade) {
-      throw new Error('Task not found.');
-    }
-
-    const existing = await tx.voteGrade.findUnique({
-      where: { userId_taskId: { userId, taskId } },
-    });
+  await writeVote(taskId, async (tx) => {
+    const existing = await findVoteRecord(tx, userId, taskId);
 
     if (existing?.grade === grade) {
       return false;
     }
 
     if (existing) {
-      await decrementOldGradeCounter(tx, taskId, existing.grade);
+      await decrementGradeCounter(tx, taskId, existing.grade);
     }
-    await upsertVoteRecord(tx, userId, taskId, grade);
-    await incrementNewGradeCounter(tx, taskId, grade);
 
-    await refreshVoteStatistics(tx, taskId, officialGrade);
+    await upsertVoteRecord(tx, userId, taskId, grade);
+    await incrementGradeCounter(tx, taskId, grade);
+
     return true;
   });
-
-  if (isUpdated) {
-    invalidateVoteCaches();
-  }
 
   return { success: true };
 }
 
 export async function removeVoteGrade(userId: string, taskId: string): Promise<{ success: true }> {
-  const isUpdated = await prisma.$transaction(async (tx) => {
-    const officialGrade = await lockTaskGrade(tx, taskId);
-    if (!officialGrade) {
-      return false;
-    }
+  await writeVote(taskId, async (tx) => {
+    const existing = await findVoteRecord(tx, userId, taskId);
 
-    const where = { userId_taskId: { userId, taskId } };
-    const existing = await tx.voteGrade.findUnique({ where });
     if (!existing) {
       return false;
     }
 
-    await tx.voteGrade.delete({ where });
-    await decrementOldGradeCounter(tx, taskId, existing.grade);
-    if (!(await refreshVoteStatistics(tx, taskId, officialGrade))) {
-      await tx.votedGradeStatistics.deleteMany({ where: { taskId } });
-    }
+    await deleteVoteRecord(tx, userId, taskId);
+    await decrementGradeCounter(tx, taskId, existing.grade);
+
     return true;
   });
-
-  if (isUpdated) {
-    invalidateVoteCaches();
-  }
 
   return { success: true };
 }
@@ -106,25 +86,47 @@ export async function removeVoteGrade(userId: string, taskId: string): Promise<{
 
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
-async function lockTaskGrade(tx: TxClient, taskId: string): Promise<TaskGrade | null> {
-  // A vote change and its counters must be serialized with other writes for the same task.
+/**
+ * Runs a vote change under the task row lock, then syncs the statistics and caches.
+ * @param changeVote - Returns `false` when it left the vote unchanged, which skips the sync.
+ */
+async function writeVote(
+  taskId: string,
+  changeVote: (tx: TxClient) => Promise<boolean>,
+): Promise<void> {
+  const isUpdated = await prisma.$transaction(async (tx) => {
+    const officialGrade = await lockOfficialGrade(tx, taskId);
+    const hasChanged = await changeVote(tx);
+
+    if (!hasChanged) {
+      return false;
+    }
+
+    await syncVoteStatistics(tx, taskId, officialGrade);
+
+    return true;
+  });
+
+  if (isUpdated) {
+    invalidateVoteCaches();
+  }
+}
+
+async function lockOfficialGrade(tx: TxClient, taskId: string): Promise<TaskGrade> {
+  // Serializes vote writes for the same task so the counters and statistics stay consistent.
   const [task] = await tx.$queryRaw<{ grade: TaskGrade }[]>`
     SELECT "grade" FROM "task" WHERE "task_id" = ${taskId} FOR NO KEY UPDATE
   `;
-  return task?.grade ?? null;
+
+  if (!task) {
+    throw new Error('Task not found.');
+  }
+
+  return task.grade;
 }
 
-async function decrementOldGradeCounter(
-  tx: TxClient,
-  taskId: string,
-  oldGrade: TaskGrade,
-): Promise<void> {
-  // updateMany does not throw if the row is missing (data inconsistency guard).
-  // count is also guarded to never go below zero.
-  await tx.votedGradeCounter.updateMany({
-    where: { taskId, grade: oldGrade, count: { gt: 0 } },
-    data: { count: { decrement: 1 } },
-  });
+async function findVoteRecord(tx: TxClient, userId: string, taskId: string) {
+  return tx.voteGrade.findUnique({ where: { userId_taskId: { userId, taskId } } });
 }
 
 async function upsertVoteRecord(
@@ -134,6 +136,7 @@ async function upsertVoteRecord(
   grade: TaskGrade,
 ): Promise<void> {
   const voteId = await sha256(taskId + userId);
+
   await tx.voteGrade.upsert({
     where: { userId_taskId: { userId, taskId } },
     update: { grade },
@@ -141,12 +144,17 @@ async function upsertVoteRecord(
   });
 }
 
-async function incrementNewGradeCounter(
+async function deleteVoteRecord(tx: TxClient, userId: string, taskId: string): Promise<void> {
+  await tx.voteGrade.delete({ where: { userId_taskId: { userId, taskId } } });
+}
+
+async function incrementGradeCounter(
   tx: TxClient,
   taskId: string,
   grade: TaskGrade,
 ): Promise<void> {
   const counterId = await sha256(taskId + grade);
+
   await tx.votedGradeCounter.upsert({
     where: { taskId_grade: { taskId, grade } },
     update: { count: { increment: 1 } },
@@ -161,11 +169,24 @@ async function incrementNewGradeCounter(
   });
 }
 
-async function refreshVoteStatistics(
+async function decrementGradeCounter(
+  tx: TxClient,
+  taskId: string,
+  grade: TaskGrade,
+): Promise<void> {
+  // updateMany does not throw if the row is missing (data inconsistency guard).
+  // count is also guarded to never go below zero.
+  await tx.votedGradeCounter.updateMany({
+    where: { taskId, grade, count: { gt: 0 } },
+    data: { count: { decrement: 1 } },
+  });
+}
+
+async function syncVoteStatistics(
   tx: TxClient,
   taskId: string,
   officialGrade: TaskGrade,
-): Promise<boolean> {
+): Promise<void> {
   const counters = await tx.votedGradeCounter.findMany({
     where: { taskId },
     orderBy: { grade: 'asc' },
@@ -175,11 +196,14 @@ async function refreshVoteStatistics(
       ? MIN_VOTES_FOR_PROVISIONAL_GRADE
       : MIN_VOTES_FOR_STATISTICS;
   const medianGrade = computeMedianGrade(counters, minVotes);
+
   if (medianGrade === null) {
-    return false;
+    await tx.votedGradeStatistics.deleteMany({ where: { taskId } });
+    return;
   }
 
   const statsId = await sha256(taskId + 'stats');
+
   await tx.votedGradeStatistics.upsert({
     where: { taskId },
     update: { grade: medianGrade },
@@ -192,5 +216,4 @@ async function refreshVoteStatistics(
       updatedAt: new Date(),
     },
   });
-  return true;
 }
