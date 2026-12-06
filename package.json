@@ -52,7 +52,7 @@
     "oxlint": "1.96.0",
     "pnpm": "12.26.0",
     "prisma": "5.22.0",
-    "prisma-markdown": "1.0.9",
+    "prisma-markdown": "4.0.1",
     "super-sitemap": "1.0.12",
     "svelte": "5.60.2",
     "svelte-check": "4.7.9",

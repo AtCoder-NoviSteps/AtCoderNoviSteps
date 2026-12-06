@@ -306,8 +306,8 @@ importers:
         specifier: 5.22.0
         version: 5.22.0
       prisma-markdown:
-        specifier: 1.0.9
-        version: 1.0.9(@prisma/client@5.22.0(prisma@5.22.0))(prisma@5.22.0)
+        specifier: 4.0.1
+        version: 4.0.1(prisma@5.22.0)
       super-sitemap:
         specifier: 1.0.12
         version: 1.0.12(svelte@5.60.2(@typescript-eslint/types@8.74.0))
@@ -1065,8 +1065,14 @@ packages:
   '@prisma/debug@6.19.3':
     resolution: {integrity: sha512-ljkJ+SgpXNktLG0Q/n4JGYCkKf0f8oYLyjImS2I8e2q2WCfdRRtWER062ZV/ixaNP2M2VKlWXVJiGzZaUgbKZw==}
 
+  '@prisma/debug@7.10.1':
+    resolution: {integrity: sha512-eFCAkGZ13D/qPg48JBlG5IWi9cSBBOC7oG3abDPcAkYioDWlIjh0YJJLK2J7qo5S+xWWD8I6egAN/8KbCaiMCA==}
+
   '@prisma/dmmf@6.19.3':
     resolution: {integrity: sha512-+D6v7RIF21bJrZAXiiIdW0qR73TleYVCqTDozokdEHdGeqN997O7jJW5z+43s5CVwWTZJIwFGpoeXxDDyXDVxA==}
+
+  '@prisma/dmmf@7.10.1':
+    resolution: {integrity: sha512-56mAUF8wlLAqe9jCVBJKwo5UgaAksctB4vGrIK34X6+8UOUU2gDNVz8I+CNra9BeqFrRiCZUWvQJJu88ukPsmA==}
 
   '@prisma/driver-adapter-utils@6.19.3':
     resolution: {integrity: sha512-UUxn6VLfKKVqm5n9vexOQgFJ9TCBIxupb7F5FzLQ6iM2VV0WZxhgzbQVqBDsGY+VmQLmqaSoKRusEfy3O5KZpA==}
@@ -1089,14 +1095,17 @@ packages:
   '@prisma/fetch-engine@6.19.3':
     resolution: {integrity: sha512-tKtl/qco9Nt7LU5iKhpultD8O4vMCZcU2CHjNTnRrL1QvSUr5W/GcyFPjNL87GtRrwBc7ubXXD9xy4EvLvt8JA==}
 
-  '@prisma/generator-helper@5.22.0':
-    resolution: {integrity: sha512-LwqcBQ5/QsuAaLNQZAIVIAJDJBMjHwMwn16e06IYx/3Okj/xEEfw9IvrqB2cJCl3b2mCBlh3eVH0w9WGmi4aHg==}
-
   '@prisma/generator-helper@6.19.3':
     resolution: {integrity: sha512-13S8ngSWVKcyuRFqaK/JGMyovjQC5sOKJ9A+ufqePQWeIUbvKO2QY2CmhcV4JAa2vuN22//4Sip5mORVKwS0sw==}
 
+  '@prisma/generator-helper@7.10.1':
+    resolution: {integrity: sha512-JnejJ/ricWKO+yCrNEkHa0zLo7VyNRvlHtA6O5AmCPgAp8XUcoGdonssdOauNjTgXCUzQ1YOBWNryNM9y6Ivdg==}
+
   '@prisma/generator@6.19.3':
     resolution: {integrity: sha512-rzHJaIZEnEDUWNjjFAimsyMCS9osPxwbwiAbymwFprSHJSAglMxMDVU+xbQUCLeDsjUF09W5ag/aBPL2t3YqgA==}
+
+  '@prisma/generator@7.10.1':
+    resolution: {integrity: sha512-SGrXz4CmQgoxQVoT70wzhL5vD5XLEhMYT7keQQL2zMNFE0WYO9hQ2HJHKHAsMYI9LyordFRrjYj/W9EpN/YyQw==}
 
   '@prisma/get-platform@5.22.0':
     resolution: {integrity: sha512-pHhpQdr1UPFpt+zFfnPazhulaZYCUqeIcPpJViYoq9R+D/yw4fjE+CtnsnKzPYm0ddUbeXUzjGVGIRVgPDCk4Q==}
@@ -2546,12 +2555,11 @@ packages:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
 
-  prisma-markdown@1.0.9:
-    resolution: {integrity: sha512-Y/aWUgDnzYt7JFjhUOmLzNs+09eoITq8ZK9CmG3L6TTKc/prYr+2EClD4jRcfEgyElfJlvH2/4QeZponu9D92Q==}
+  prisma-markdown@4.0.1:
+    resolution: {integrity: sha512-KkQNSUB5T5VzuCK4TGDhrziUah9/q0lVmJ0WN4Ak6EcH+JyVPXVWXjVTxzV4GVppM+AC5hv2guijk8bYLG4lDw==}
     hasBin: true
     peerDependencies:
-      '@prisma/client': '>= 5.0.0'
-      prisma: '>= 5.0.0'
+      prisma: ^7.0.0
 
   prisma@5.22.0:
     resolution: {integrity: sha512-vtpjW3XuYCSnMsNVBjLMNkTj6OZbudcPPTPYHqX0CJfpcdWciI1dM8uHETwmDxxiqEwCIE6WvXucWUetJgfu/A==}
@@ -3506,7 +3514,11 @@ snapshots:
 
   '@prisma/debug@6.19.3': {}
 
+  '@prisma/debug@7.10.1': {}
+
   '@prisma/dmmf@6.19.3': {}
+
+  '@prisma/dmmf@7.10.1': {}
 
   '@prisma/driver-adapter-utils@6.19.3':
     dependencies:
@@ -3542,17 +3554,21 @@ snapshots:
       '@prisma/engines-version': 7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7
       '@prisma/get-platform': 6.19.3
 
-  '@prisma/generator-helper@5.22.0':
-    dependencies:
-      '@prisma/debug': 5.22.0
-
   '@prisma/generator-helper@6.19.3':
     dependencies:
       '@prisma/debug': 6.19.3
       '@prisma/dmmf': 6.19.3
       '@prisma/generator': 6.19.3
 
+  '@prisma/generator-helper@7.10.1':
+    dependencies:
+      '@prisma/debug': 7.10.1
+      '@prisma/dmmf': 7.10.1
+      '@prisma/generator': 7.10.1
+
   '@prisma/generator@6.19.3': {}
+
+  '@prisma/generator@7.10.1': {}
 
   '@prisma/get-platform@5.22.0':
     dependencies:
@@ -5000,10 +5016,9 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  prisma-markdown@1.0.9(@prisma/client@5.22.0(prisma@5.22.0))(prisma@5.22.0):
+  prisma-markdown@4.0.1(prisma@5.22.0):
     dependencies:
-      '@prisma/client': 5.22.0(prisma@5.22.0)
-      '@prisma/generator-helper': 5.22.0
+      '@prisma/generator-helper': 7.10.1
       prisma: 5.22.0
 
   prisma@5.22.0:
