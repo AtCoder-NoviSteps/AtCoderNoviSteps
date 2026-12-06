@@ -1,10 +1,10 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
 
   import {
     Heading,
     Button,
-    Toggle,
     Table,
     TableBody,
     TableBodyCell,
@@ -20,7 +20,6 @@
     ContestTableMetaData,
   } from '#features/tasks/types/contest-table/contest_table_provider.js';
   import type { ContestTaskPairKey } from '#lib/types/contest_task_pair.js';
-  import type { VoteStatisticsMap } from '#features/votes/types/vote_result.js';
 
   import TaskTableBodyCell from './TaskTableBodyCell.svelte';
 
@@ -31,8 +30,6 @@
     type ContestTableProviderGroups,
   } from '#features/tasks/utils/contest-table/contest_table_provider.js';
 
-  import { useLocalStorage } from '#lib/stores/local_storage_helper.svelte.js';
-
   import { getBackgroundColorFrom } from '#lib/services/submission_status.js';
   import { areAllTasksAccepted } from '#lib/utils/task.js';
   import { createContestTaskPairKey } from '#lib/utils/contest_task_pair.js';
@@ -41,11 +38,10 @@
   interface Props {
     taskResults: TaskResults;
     isLoggedIn: boolean;
-    isAtCoderVerified: boolean;
-    voteResults: VoteStatisticsMap;
+    gradeCell: Snippet<[TaskResult]>;
   }
 
-  let { taskResults, isLoggedIn, isAtCoderVerified, voteResults }: Props = $props();
+  let { taskResults, isLoggedIn, gradeCell }: Props = $props();
 
   // Prepare contest table provider based on the active contest type.
   let activeContestType: ContestTableProviderGroups = $derived(activeContestTypeStore.get());
@@ -189,44 +185,26 @@
       taskResults = newTaskResults;
     }
   }
-
-  // Note: Persist the state of the neutral badge toggle across page reloads.
-  const neutralBadgeStorage = useLocalStorage<boolean>('show_neutral_badge', true);
-  let showNeutralBadge = $state(neutralBadgeStorage.value);
-
-  $effect(() => {
-    neutralBadgeStorage.value = showNeutralBadge;
-  });
 </script>
 
 <!-- See: -->
 <!-- https://flowbite-svelte.com/docs/components/buttons -->
-<div class="flex flex-wrap justify-between items-center m-4 gap-4">
-  <div class="flex flex-wrap justify-start gap-1 shadow-none">
-    {#each Object.entries(contestTableProviderGroups) as [type, config] (type)}
-      <Button
-        onclick={() => updateActiveContestType(type as ContestTableProviderGroups)}
-        color="alternative"
-        size="sm"
-        class={`rounded-lg dark:text-white ${
-          activeContestType === (type as ContestTableProviderGroups)
-            ? 'active-button-class text-primary-700 dark:text-primary-500!'
-            : ''
-        }`}
-        aria-label={config.getMetadata().ariaLabel}
-      >
-        {config.getMetadata().buttonLabel}
-      </Button>
-    {/each}
-  </div>
-
-  <Toggle
-    bind:checked={showNeutralBadge}
-    class="ml-auto text-sm text-gray-700 dark:text-gray-300"
-    aria-label="Toggle visibility of ±0 relative evaluation badge"
-  >
-    ユーザ投票 ±0（ふつう）を表示
-  </Toggle>
+<div class="flex flex-wrap justify-start m-4 gap-1 shadow-none">
+  {#each Object.entries(contestTableProviderGroups) as [type, config] (type)}
+    <Button
+      onclick={() => updateActiveContestType(type as ContestTableProviderGroups)}
+      color="alternative"
+      size="sm"
+      class={`rounded-lg dark:text-white ${
+        activeContestType === (type as ContestTableProviderGroups)
+          ? 'active-button-class text-primary-700 dark:text-primary-500!'
+          : ''
+      }`}
+      aria-label={config.getMetadata().ariaLabel}
+    >
+      {config.getMetadata().buttonLabel}
+    </Button>
+  {/each}
 </div>
 
 <!-- TODO: ページネーションを実装 -->
@@ -308,9 +286,7 @@
                       <TaskTableBodyCell
                         {taskResult}
                         {isLoggedIn}
-                        {isAtCoderVerified}
-                        {voteResults}
-                        {showNeutralBadge}
+                        {gradeCell}
                         isShownTaskIndex={contestTable.displayConfig.isShownTaskIndex}
                         onupdate={(updatedTask: TaskResult) => handleUpdateTaskResult(updatedTask)}
                       />

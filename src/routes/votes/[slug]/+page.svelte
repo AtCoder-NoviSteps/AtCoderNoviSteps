@@ -16,7 +16,7 @@
   } from '#lib/utils/task.js';
 
   import VoteDonutChart from '#features/votes/components/VoteDonutChart.svelte';
-  import { qGrades, dGrades } from '#features/votes/utils/grade_options.js';
+  import { qGrades, dGrades, gradeDisplayModeLabels } from '#features/votes/utils/grade_options.js';
   import { MIN_VOTES_FOR_PROVISIONAL_GRADE } from '#features/votes/constants/statistics.js';
 
   import { EDIT_PROFILE_PAGE } from '#lib/constants/navbar-links.js';
@@ -52,7 +52,7 @@
         <FlaskConical class="w-5 h-5" />
       </span>
       <Tooltip triggeredBy="#flask-icon" placement="bottom">
-        {MIN_VOTES_FOR_PROVISIONAL_GRADE}票以上集まると中央値が暫定グレードとして一覧表に反映されます。
+        {MIN_VOTES_FOR_PROVISIONAL_GRADE}票以上集まると中央値を暫定グレードとして表示します。一覧表と問題集では「{gradeDisplayModeLabels.vote}」を選ぶと確認できます。
       </Tooltip>
     {/if}
     <div class="relative inline-block">

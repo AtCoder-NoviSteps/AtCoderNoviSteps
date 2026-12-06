@@ -1,6 +1,8 @@
 import { default as prisma } from '#lib/server/database.js';
-import { getCachedVoteStats, getCachedAllTasksWithVoteInfo } from '#features/votes/server/cache.js';
+import { getCachedAllTasksWithVoteInfo } from '#features/votes/server/cache.js';
+import { computeMedianGrade } from '#features/votes/utils/median.js';
 
+import type { VoteStatisticsMap } from '#features/votes/types/vote_result.js';
 import type { VotedGradeStatistics, VotedGradeCounter, TaskGrade } from '@prisma/client';
 
 /** A task row enriched with estimated grade and total vote count. */
@@ -16,24 +18,52 @@ export type TaskWithVoteInfo = {
   voteTotal: number;
 };
 
-export async function getVoteGradeStatistics(): Promise<Map<string, VotedGradeStatistics>> {
-  return getCachedVoteStats(async () => {
-    const allStats = await prisma.votedGradeStatistics.findMany();
-    return new Map(allStats.map((stat) => [stat.taskId, stat]));
-  });
+export async function getVoteGradeStatistics(): Promise<VoteStatisticsMap> {
+  return loadVoteGradesForDisplay();
 }
 
 export async function getVoteGradeStatisticsForTaskIds(
   taskIds: string[],
-): Promise<Map<string, VotedGradeStatistics>> {
+): Promise<VoteStatisticsMap> {
   if (taskIds.length === 0) {
     return new Map();
   }
 
-  const stats = await prisma.votedGradeStatistics.findMany({
-    where: { taskId: { in: taskIds } },
-  });
-  return new Map(stats.map((s) => [s.taskId, s]));
+  return loadVoteGradesForDisplay(taskIds);
+}
+
+async function loadVoteGradesForDisplay(taskIds?: string[]): Promise<VoteStatisticsMap> {
+  const where = taskIds ? { taskId: { in: taskIds } } : undefined;
+  const [statistics, counters] = await Promise.all([
+    prisma.votedGradeStatistics.findMany({ where, select: { taskId: true, grade: true } }),
+    prisma.votedGradeCounter.findMany({
+      where: { ...where, count: { gt: 0 } },
+      select: { taskId: true, grade: true, count: true },
+      orderBy: { grade: 'asc' },
+    }),
+  ]);
+
+  const countersByTask = new Map<string, typeof counters>();
+  for (const counter of counters) {
+    const taskCounters = countersByTask.get(counter.taskId);
+    if (taskCounters) {
+      taskCounters.push(counter);
+    } else {
+      countersByTask.set(counter.taskId, [counter]);
+    }
+  }
+
+  // Preserve saved grades for tasks that have no vote counters.
+  const grades: VoteStatisticsMap = new Map(
+    statistics.map(({ taskId, grade }) => [taskId, { grade }]),
+  );
+  for (const [taskId, taskCounters] of countersByTask) {
+    const grade = computeMedianGrade(taskCounters, 1);
+    if (grade !== null) {
+      grades.set(taskId, { grade });
+    }
+  }
+  return grades;
 }
 
 export async function getAllTasksWithVoteInfo(): Promise<TaskWithVoteInfo[]> {

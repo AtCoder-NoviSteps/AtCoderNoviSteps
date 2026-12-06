@@ -23,6 +23,18 @@ async function searchForTask(page: Page, taskId: string) {
   return group;
 }
 
+// Custom properties keep their declared text, so resolve through `color` to match computed styles.
+async function resolveThemeColor(page: Page, variable: string): Promise<string> {
+  return page.evaluate((name) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, variable);
+}
+
 test.describe('problem list links', () => {
   test('navigates directly to the difficulty table and back', async ({ page }) => {
     await page.goto(`${CONTEST_URL}?tagIds=sorting`);
@@ -73,20 +85,18 @@ test.describe('category difficulty table', () => {
     const group = await searchForTask(page, 'abc315_a');
     const row = group.getByRole('row', { name: /tcdr/ });
     await expect(row.getByRole('img', { name: '未挑戦' })).toBeVisible();
-    const palette = await page.evaluate(() => {
-      const theme = getComputedStyle(document.documentElement);
-      return {
-        heading: theme.getPropertyValue('--color-gray-400').trim(),
-        headerBackground: theme.getPropertyValue('--color-gray-700').trim(),
-        rowBackground: theme.getPropertyValue('--color-gray-800').trim(),
-      };
-    });
     await expect(group.getByRole('columnheader', { name: '回答' })).toHaveCSS(
       'color',
-      palette.heading,
+      await resolveThemeColor(page, '--color-gray-400'),
     );
-    await expect(group.locator('thead')).toHaveCSS('background-color', palette.headerBackground);
-    await expect(row).toHaveCSS('background-color', palette.rowBackground);
+    await expect(group.locator('thead')).toHaveCSS(
+      'background-color',
+      await resolveThemeColor(page, '--color-gray-700'),
+    );
+    await expect(row).toHaveCSS(
+      'background-color',
+      await resolveThemeColor(page, '--color-gray-800'),
+    );
   });
 
   test('filters anonymous results by contest type and search', async ({ page }) => {
@@ -122,12 +132,9 @@ test.describe('category difficulty table', () => {
     await hideAccepted.check();
     await expect(row).toHaveCount(0);
     await expect(gradeHeading(group)).toContainText('1 / 1');
-    const emptyTextColor = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--color-gray-300').trim(),
-    );
     await expect(group.getByText('条件に一致する問題がありません。')).toHaveCSS(
       'color',
-      emptyTextColor,
+      await resolveThemeColor(page, '--color-gray-300'),
     );
 
     await hideAccepted.uncheck();
