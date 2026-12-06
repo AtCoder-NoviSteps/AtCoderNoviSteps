@@ -26,6 +26,14 @@
   );
   const activeUrl = $derived(isProblemListSubpage ? PROBLEMS_PAGE : page.url.pathname);
 
+  function getAriaCurrent(path: string): 'page' | 'location' | undefined {
+    if (path !== activeUrl) {
+      return undefined;
+    }
+
+    return isProblemListSubpage ? 'location' : 'page';
+  }
+
   // For Modal
   let isOpenModalForLogout = $state(false);
 
@@ -63,11 +71,7 @@
     {#each navbarLinks as navbarLink (navbarLink.path)}
       <NavLi
         href={navbarLink.path}
-        aria-current={navbarLink.path === activeUrl
-          ? isProblemListSubpage
-            ? 'location'
-            : 'page'
-          : undefined}
+        aria-current={getAriaCurrent(navbarLink.path)}
         class="flex items-center"
         activeClass="bg-primary-800 text-white md:bg-transparent md:text-primary-700 md:dark:text-primary-500 dark:hover:text-white md:hover:text-primary-700 md:dark:hover:text-white"
       >
