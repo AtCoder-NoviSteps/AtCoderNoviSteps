@@ -1,7 +1,7 @@
 import { TaskGrade } from '#lib/types/task.js';
 import { nonPendingGrades } from './grade_options';
 
-const GRADE_RADIUS = 2;
+const MAX_STEPS_FROM_OFFICIAL_GRADE = 2;
 
 export function getDifficultyVoteGrades(officialGrade: TaskGrade): readonly TaskGrade[] {
   if (officialGrade === TaskGrade.PENDING) {
@@ -9,5 +9,8 @@ export function getDifficultyVoteGrades(officialGrade: TaskGrade): readonly Task
   }
 
   const index = nonPendingGrades.indexOf(officialGrade);
-  return nonPendingGrades.slice(Math.max(0, index - GRADE_RADIUS), index + GRADE_RADIUS + 1);
+  return nonPendingGrades.slice(
+    Math.max(0, index - MAX_STEPS_FROM_OFFICIAL_GRADE),
+    index + MAX_STEPS_FROM_OFFICIAL_GRADE + 1,
+  );
 }
