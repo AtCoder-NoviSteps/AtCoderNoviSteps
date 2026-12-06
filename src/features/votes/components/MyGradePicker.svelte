@@ -57,7 +57,7 @@
     aria-label={`${taskResult.title} のMyグレードを変更（${myGrade ? getTaskGradeLabel(myGrade) : '未投票'}）`}
     onclick={openPicker}
   >
-    <GradeLabel taskGrade={myGrade ?? TaskGrade.PENDING} defaultPadding={0.25} />
+    <GradeLabel taskGrade={myGrade ?? TaskGrade.PENDING} />
   </button>
 
   <Modal
@@ -107,5 +107,5 @@
     </form>
   </Modal>
 {:else}
-  <GradeLabel taskGrade={myGrade ?? TaskGrade.PENDING} defaultPadding={0.25} />
+  <GradeLabel taskGrade={myGrade ?? TaskGrade.PENDING} />
 {/if}
