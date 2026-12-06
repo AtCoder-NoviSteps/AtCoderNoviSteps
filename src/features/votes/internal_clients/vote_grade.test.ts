@@ -174,12 +174,18 @@ describe('fetchMedianVote', () => {
   });
 
   describe('error cases', () => {
-    test('returns null when server error', async () => {
+    test('distinguishes a server error from a missing median', async () => {
       mockGetMedianVote(statusCodes.INTERNAL_SERVER_ERROR);
 
-      const result = await fetchMedianVote(TASK_ID);
+      expect(await fetchMedianVote(TASK_ID)).toBeUndefined();
+    });
 
-      expect(result).toBeNull();
+    test('does not clear the median on an invalid response', async () => {
+      nock(BASE_URL).get(endpoint).query({ taskId: TASK_ID }).reply(statusCodes.OK, {
+        grade: 'not-a-grade',
+      });
+
+      expect(await fetchMedianVote(TASK_ID)).toBeUndefined();
     });
   });
 });

@@ -2,7 +2,28 @@ import { describe, expect, it, test } from 'vitest';
 
 import { TaskGrade, taskGradeValues } from '#lib/types/task.js';
 
-import { resolveDisplayGrade, nonPendingGrades, qGrades, dGrades } from './grade_options';
+import {
+  getGradeForDisplayMode,
+  resolveDisplayGrade,
+  nonPendingGrades,
+  qGrades,
+  dGrades,
+} from './grade_options';
+
+describe('getGradeForDisplayMode', () => {
+  test('shows the selected grade when official and vote grades differ', () => {
+    expect(getGradeForDisplayMode('official', TaskGrade.Q7, TaskGrade.Q5)).toBe(TaskGrade.Q7);
+    expect(getGradeForDisplayMode('vote', TaskGrade.Q7, TaskGrade.Q5)).toBe(TaskGrade.Q5);
+  });
+
+  test('shows a pending grade when the selected source has no grade', () => {
+    expect(getGradeForDisplayMode('official', TaskGrade.PENDING, TaskGrade.Q5)).toBe(
+      TaskGrade.PENDING,
+    );
+    expect(getGradeForDisplayMode('vote', TaskGrade.Q7, null)).toBe(TaskGrade.PENDING);
+    expect(getGradeForDisplayMode('vote', TaskGrade.Q7, undefined)).toBe(TaskGrade.PENDING);
+  });
+});
 
 describe('resolveDisplayGrade', () => {
   test('returns the grade as-is when it is not PENDING', () => {
