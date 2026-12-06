@@ -309,8 +309,8 @@ importers:
         specifier: 1.0.9
         version: 1.0.9(@prisma/client@5.22.0(prisma@5.22.0))(prisma@5.22.0)
       super-sitemap:
-        specifier: 1.0.12
-        version: 1.0.12(svelte@5.60.2(@typescript-eslint/types@8.74.0))
+        specifier: 2.0.6
+        version: 2.0.6
       svelte:
         specifier: 5.60.2
         version: 5.60.2(@typescript-eslint/types@8.74.0)
@@ -2650,10 +2650,8 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  super-sitemap@1.0.12:
-    resolution: {integrity: sha512-C3gfAS1RZxL5bbZGtgnIOitMhfqAt8RmhW8AWTia6c8n9RW3Zx7f/SxVeFWZD0I1nUAx2pkxuWazVtev0Nmb5w==}
-    peerDependencies:
-      svelte: '>=4.0.0 <6.0.0'
+  super-sitemap@2.0.6:
+    resolution: {integrity: sha512-SnwRkm5X9+Jq2HDPbFemZwxGya1+r4nJQw30UTu/2jdW1J6HfEz5hrXhy2ktbW/esmv+wOr5xN7s/kojYtAXkg==}
 
   superstruct@2.0.2:
     resolution: {integrity: sha512-uV+TFRZdXsqXTL2pRvujROjdZQ4RAlBUS5BTh9IGm+jTqQntYThciG/qu57Gs69yjnVUSqdxF9YLmSnpupBW9A==}
@@ -5109,9 +5107,7 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  super-sitemap@1.0.12(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
-    dependencies:
-      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
+  super-sitemap@2.0.6: {}
 
   superstruct@2.0.2:
     optional: true
