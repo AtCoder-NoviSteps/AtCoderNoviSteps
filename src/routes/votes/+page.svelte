@@ -23,7 +23,10 @@
   import { getContestNameLabel } from '#lib/contests/index.js';
   import { getTaskUrl, compareByContestIdAndTaskId } from '#lib/utils/task.js';
   import { filterTasksBySearch } from '#lib/utils/task_filter.js';
-  import { resolveDisplayGrade } from '#features/votes/utils/grade_options.js';
+  import {
+    gradeDisplayModeLabels,
+    resolveDisplayGrade,
+  } from '#features/votes/utils/grade_options.js';
 
   const MAX_SEARCH_RESULTS = 20;
 
@@ -75,7 +78,7 @@
                       <FlaskConical class="w-4 h-4" aria-hidden="true" />
                     </span>
                     <Tooltip triggeredBy="#flask-{task.task_id}" placement="top">
-                      {MIN_VOTES_FOR_PROVISIONAL_GRADE}票以上集まると中央値が暫定グレードとして一覧表に反映されます。
+                      {MIN_VOTES_FOR_PROVISIONAL_GRADE}票以上集まると中央値を暫定グレードとして表示します。一覧表と問題集では「{gradeDisplayModeLabels.vote}」を選ぶと確認できます。
                     </Tooltip>
                   {/if}
 
