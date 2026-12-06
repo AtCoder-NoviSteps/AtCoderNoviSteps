@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 
 import { loginAsUser } from './helpers/auth';
 
@@ -9,6 +9,22 @@ async function selectGradeSource(page: Page, source: string) {
   const option = page.getByRole('radio', { name: source });
   await option.press('Space');
   await expect(option).toBeChecked();
+}
+
+async function mockVoteSubmission(page: Page, pathname: string) {
+  await page.route('**/problems/getMyVote?*', (request) =>
+    request.fulfill({ json: { grade: null } }),
+  );
+  await page.route(
+    (url) => url.pathname === pathname && url.search === '?/voteAbsoluteGrade',
+    (request) => request.fulfill({ json: { type: 'success', status: 200 } }),
+  );
+}
+
+// The vote menu stays open after voting and covers the contest filter buttons.
+async function closeVoteMenu(page: Page) {
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('link', { name: '詳細', exact: true })).toBeHidden();
 }
 
 test.describe('contest table grade display', () => {
@@ -82,13 +98,7 @@ for (const { route, title, role, originalGrade } of [
 ] as const) {
   test(`keeps voting available after switching grade source on ${route}`, async ({ page }) => {
     await loginAsUser(page);
-    await page.route('**/problems/getMyVote?*', (request) =>
-      request.fulfill({ json: { grade: null } }),
-    );
-    await page.route(
-      (url) => url.pathname === route && url.search === '?/voteAbsoluteGrade',
-      (request) => request.fulfill({ json: { type: 'success', status: 200 } }),
-    );
+    await mockVoteSubmission(page, route);
     await page.route('**/problems/getMedianVote?*', (request) =>
       request.fulfill({ json: { grade: 'Q5' } }),
     );
@@ -106,6 +116,7 @@ for (const { route, title, role, originalGrade } of [
     await expect(task.getByRole('button', { name: /^投票グレード 5Q/ })).toBeVisible();
 
     if (route === '/problems') {
+      await closeVoteMenu(page);
       await page.getByRole('button', { name: 'Filter contests from ABC-Like' }).click();
       await expect(task).toHaveCount(0);
       await page.getByRole('button', { name: 'Filter AtCoder Beginners Selection' }).click();
@@ -123,3 +134,30 @@ for (const { route, title, role, originalGrade } of [
     ).toBeVisible();
   });
 }
+
+test('keeps a vote grade that arrives after the contest view is switched away', async ({
+  page,
+}) => {
+  await loginAsUser(page);
+  await mockVoteSubmission(page, '/problems');
+  const medianVote = Promise.withResolvers<Route>();
+  await page.route('**/problems/getMedianVote?*', (request) => medianVote.resolve(request));
+  await page.goto('/problems');
+  const task = page.getByRole('cell').filter({
+    has: page.getByRole('link', { name: 'Welcome to AtCoder' }),
+  });
+
+  await selectGradeSource(page, VOTE_GRADE);
+  await task.getByRole('button', { name: /^投票グレード −/ }).click();
+  await expect(page.getByRole('link', { name: '詳細', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '6Q', exact: true }).click();
+  const pendingMedianVote = await medianVote.promise;
+
+  await closeVoteMenu(page);
+  await page.getByRole('button', { name: 'Filter contests from ABC-Like' }).click();
+  await expect(task).toHaveCount(0);
+  await pendingMedianVote.fulfill({ json: { grade: 'Q5' } });
+  await page.getByRole('button', { name: 'Filter AtCoder Beginners Selection' }).click();
+
+  await expect(task.getByRole('button', { name: /^投票グレード 5Q/ })).toBeVisible();
+});

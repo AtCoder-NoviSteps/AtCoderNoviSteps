@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, tick } from 'svelte';
+  import { tick } from 'svelte';
   import { enhance, type SubmitFunction } from '$app/forms';
   import { resolve } from '$app/paths';
 
@@ -66,11 +66,10 @@
 
   let isOpening = $state(false);
   let votedGrade = $state<TaskGrade | null>(null);
+  // Only a newer vote aborts: unmounting must not, so the page still receives the grade.
   let voteAbortController: AbortController | null = null;
 
   let gradeListContainer = $state<HTMLElement | undefined>(undefined);
-
-  onDestroy(() => voteAbortController?.abort());
 
   $effect(() => {
     if (!gradeListContainer || taskResult.grade === TaskGrade.PENDING) {
