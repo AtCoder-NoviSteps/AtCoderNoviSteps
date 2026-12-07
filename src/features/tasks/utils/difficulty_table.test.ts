@@ -5,7 +5,11 @@ import { TaskGrade, type TaskResult } from '#lib/types/task.js';
 import { countAcceptedTasks } from '#lib/utils/task.js';
 
 import type { ContestTableProviderGroups } from './contest-table/contest_table_provider_groups';
-import { buildDifficultyGroups, toggleDifficultyContestGroup } from './difficulty_table';
+import {
+  buildDifficultyGroups,
+  paginateDifficultyTasks,
+  toggleDifficultyContestGroup,
+} from './difficulty_table';
 
 const baseTask: TaskResult = {
   contest_id: 'abc185',
@@ -169,5 +173,34 @@ describe('toggleDifficultyContestGroup', () => {
 
     expect(toggleDifficultyContestGroup(selected, 'dps')).toEqual(new Set());
     expect(selected).toEqual(new Set(['dps']));
+  });
+});
+
+describe('paginateDifficultyTasks', () => {
+  const tasks = Array.from({ length: 51 }, (_, index) => ({
+    ...baseTask,
+    contest_id: `abc${301 + index}`,
+    task_id: `abc${301 + index}_a`,
+  }));
+
+  test('shows up to 50 rows per page', () => {
+    expect(paginateDifficultyTasks(tasks, 1)).toEqual({
+      currentPage: 1,
+      totalPages: 2,
+      rows: tasks.slice(0, 50),
+    });
+    expect(paginateDifficultyTasks(tasks, 2)).toEqual({
+      currentPage: 2,
+      totalPages: 2,
+      rows: tasks.slice(50),
+    });
+  });
+
+  test('clamps the page when the list shrinks', () => {
+    expect(paginateDifficultyTasks(tasks.slice(0, 2), 2)).toEqual({
+      currentPage: 1,
+      totalPages: 1,
+      rows: tasks.slice(0, 2),
+    });
   });
 });

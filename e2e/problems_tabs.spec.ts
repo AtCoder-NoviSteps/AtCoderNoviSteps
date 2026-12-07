@@ -7,6 +7,7 @@ const DIFFICULTY_URL = '/problems/difficulty';
 const TAGGED_DIFFICULTY_URL = `${DIFFICULTY_URL}?tagIds=1`;
 const TAGGED_TASK_ID = 'abc323_d';
 const SEARCH = '問題名・問題ID・出典で検索';
+const CONTEST_FILTERS = 'コンテスト種別（複数選択可）';
 
 function gradeHeading(group: Locator) {
   return group.getByRole('heading', { level: 2 }).getByRole('button');
@@ -21,6 +22,11 @@ async function searchForTask(page: Page, taskId: string) {
     await heading.press('Enter');
   }
   return group;
+}
+
+async function openContestFilters(page: Page) {
+  await page.locator('summary').filter({ hasText: CONTEST_FILTERS }).click();
+  return page.getByRole('group', { name: CONTEST_FILTERS });
 }
 
 // Custom properties keep their declared text, so resolve through `color` to match computed styles.
@@ -63,16 +69,36 @@ test.describe('category difficulty table', () => {
     const contestButtons = page.getByRole('button', {
       name: /^(Filter .+|xDPC and x 24 contests)$/,
     });
-    await expect(
-      page.getByRole('button', { name: 'Filter AtCoder Beginners Selection', exact: true }),
-    ).toHaveText('ABS');
+    const beginnersSelection = { name: 'Filter AtCoder Beginners Selection', exact: true };
+    const contestButton = page.getByRole('button', beginnersSelection);
+    await expect(contestButton).toHaveText('ABS');
+    const contestButtonClass = await contestButton.getAttribute('class');
     const contestLabels = (await contestButtons.allTextContents()).map((label) => label.trim());
 
     await page.getByRole('link', { name: 'カテゴリ別' }).click();
-    const categoryButtons = page
-      .getByRole('group', { name: 'コンテスト種別（複数選択可）' })
-      .getByRole('button');
-    await expect(categoryButtons).toHaveText(['ALL', ...contestLabels]);
+    await expect(page.getByRole('group', { name: CONTEST_FILTERS })).toBeHidden();
+    const filters = await openContestFilters(page);
+    await expect(filters.getByRole('button')).toHaveText(contestLabels);
+    await expect(filters.getByRole('button', beginnersSelection)).toHaveAttribute(
+      'class',
+      contestButtonClass ?? '',
+    );
+  });
+
+  test('paginates a grade at 50 rows and resets pagination on search', async ({ page }) => {
+    await page.goto(DIFFICULTY_URL);
+    const group = page.getByRole('group', { name: '難易度 1Q', exact: true });
+    await expect(gradeHeading(group)).toHaveAttribute('aria-expanded', 'false');
+    await gradeHeading(group).press('Enter');
+
+    await expect(group.locator('tbody tr')).toHaveCount(50);
+    const pagination = group.getByRole('navigation');
+    await pagination.getByRole('button', { name: '次へ' }).click();
+    await expect(pagination.locator('[aria-current="page"]')).toHaveText('2');
+    await expect(group.locator('tbody tr')).not.toHaveCount(0);
+
+    await page.getByRole('searchbox', { name: SEARCH }).fill('abc');
+    await expect(pagination.locator('[aria-current="page"]')).toHaveText('1');
   });
 
   test('uses the original dark palette for table headers and unattempted rows', async ({
@@ -85,6 +111,12 @@ test.describe('category difficulty table', () => {
     const group = await searchForTask(page, 'abc315_a');
     const row = group.getByRole('row', { name: /tcdr/ });
     await expect(row.getByRole('img', { name: '未挑戦' })).toBeVisible();
+    await expect(group.getByRole('columnheader')).toHaveText([
+      '回答',
+      'Myグレード',
+      '問題名',
+      '出典',
+    ]);
     await expect(group.getByRole('columnheader', { name: '回答' })).toHaveCSS(
       'color',
       await resolveThemeColor(page, '--color-gray-400'),
@@ -105,7 +137,8 @@ test.describe('category difficulty table', () => {
     await page.getByRole('searchbox', { name: SEARCH }).fill('dp_a');
     await expect(page.getByText('条件に一致する問題がありません。')).toBeVisible();
 
-    await page.getByRole('button', { name: 'xDPC・x 24 題', exact: true }).click();
+    const filters = await openContestFilters(page);
+    await filters.getByRole('button', { name: 'xDPC and x 24 contests', exact: true }).click();
     const group = await searchForTask(page, 'dp_a');
     const row = group.getByRole('row', { name: /Frog 1/ });
     await expect(row).toBeVisible();
@@ -113,7 +146,9 @@ test.describe('category difficulty table', () => {
     await expect(row.getByRole('button', { name: /Myグレード/ })).not.toBeVisible();
   });
 
-  test('hides AC rows without changing group progress or tag filters', async ({ page }) => {
+  test('hides editorial AC rows without changing group progress or tag filters', async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await loginAsUser(page);
     await page.goto(TAGGED_DIFFICULTY_URL);
@@ -123,12 +158,12 @@ test.describe('category difficulty table', () => {
 
     await row.getByRole('button', { name: /回答状況を変更/ }).click();
     const select = page.getByRole('combobox');
-    await select.selectOption({ label: 'AC' });
+    await select.selectOption({ label: '解説AC' });
     await page.getByRole('button', { name: '回答を更新' }).click();
-    await expect(row.getByRole('img')).toHaveAttribute('alt', 'AC');
+    await expect(row.getByRole('img')).toHaveAttribute('alt', '解説AC');
     await expect(page).toHaveURL(TAGGED_DIFFICULTY_URL);
 
-    const hideAccepted = page.getByRole('checkbox', { name: 'AC の問題を非表示' });
+    const hideAccepted = page.getByRole('checkbox', { name: 'AC・解説AC の問題を非表示' });
     await hideAccepted.check();
     await expect(row).toHaveCount(0);
     await expect(gradeHeading(group)).toContainText('1 / 1');

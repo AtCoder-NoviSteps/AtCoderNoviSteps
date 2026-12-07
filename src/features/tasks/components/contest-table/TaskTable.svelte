@@ -4,7 +4,6 @@
 
   import {
     Heading,
-    Button,
     Table,
     TableBody,
     TableBodyCell,
@@ -21,6 +20,7 @@
   } from '#features/tasks/types/contest-table/contest_table_provider.js';
   import type { ContestTaskPairKey } from '#lib/types/contest_task_pair.js';
 
+  import ContestGroupButton from '../ContestGroupButton.svelte';
   import TaskTableBodyCell from './TaskTableBodyCell.svelte';
 
   import { activeContestTypeStore } from '#features/tasks/stores/active_contest_type.svelte.js';
@@ -191,19 +191,11 @@
 <!-- https://flowbite-svelte.com/docs/components/buttons -->
 <div class="flex flex-wrap justify-start m-4 gap-1 shadow-none">
   {#each Object.entries(contestTableProviderGroups) as [type, config] (type)}
-    <Button
+    <ContestGroupButton
+      metadata={config.getMetadata()}
+      selected={activeContestType === type}
       onclick={() => updateActiveContestType(type as ContestTableProviderGroups)}
-      color="alternative"
-      size="sm"
-      class={`rounded-lg dark:text-white ${
-        activeContestType === (type as ContestTableProviderGroups)
-          ? 'active-button-class text-primary-700 dark:text-primary-500!'
-          : ''
-      }`}
-      aria-label={config.getMetadata().ariaLabel}
-    >
-      {config.getMetadata().buttonLabel}
-    </Button>
+    />
   {/each}
 </div>
 

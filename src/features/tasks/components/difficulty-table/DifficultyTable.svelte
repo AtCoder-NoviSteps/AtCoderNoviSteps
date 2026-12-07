@@ -1,9 +1,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+  import { SvelteMap } from 'svelte/reactivity';
   import {
     Accordion,
     AccordionItem,
+    PaginationNav,
     Table,
     TableBody,
     TableBodyCell,
@@ -29,11 +30,16 @@
     removeTaskIndexFromTitle,
   } from '#lib/utils/task.js';
 
+  import ContestGroupButton from '../ContestGroupButton.svelte';
   import {
     contestTableProviderGroups,
     type ContestTableProviderGroups,
   } from '../../utils/contest-table/contest_table_provider_groups';
-  import { buildDifficultyGroups } from '../../utils/difficulty_table';
+  import {
+    buildDifficultyGroups,
+    paginateDifficultyTasks,
+    toggleDifficultyContestGroup,
+  } from '../../utils/difficulty_table';
 
   interface Props {
     taskResults: TaskResults;
@@ -43,74 +49,58 @@
   }
 
   const contestGroups = Object.keys(contestTableProviderGroups) as ContestTableProviderGroups[];
+  const contestFilterLabel = 'コンテスト種別（複数選択可）';
   const searchLabel = '問題名・問題ID・出典で検索';
-  const chipClass =
-    'rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-100 aria-pressed:border-primary-600 aria-pressed:bg-primary-600 aria-pressed:text-white dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700';
 
   let { taskResults, myGrades, isLoggedIn, gradeCell }: Props = $props();
 
-  const selectedContestGroups = new SvelteSet<ContestTableProviderGroups>([
-    'abc319Onwards',
-    'fromAbc212ToAbc318',
-    'fromAbc126ToAbc211',
-    'fromAbc042ToAbc125',
-    'fromAbc001ToAbc041',
-  ]);
+  let selectedContestGroups = $state(
+    new Set<ContestTableProviderGroups>([
+      'abc319Onwards',
+      'fromAbc212ToAbc318',
+      'fromAbc126ToAbc211',
+      'fromAbc042ToAbc125',
+      'fromAbc001ToAbc041',
+    ]),
+  );
   const openGrades = new SvelteMap<TaskGrade, boolean>();
-  let allContests = $state(false);
+  const gradePages = new SvelteMap<TaskGrade, number>();
   let query = $state('');
   let hideAccepted = $state(false);
   let updatingModal = $state<UpdatingModal>();
 
   const groups = $derived(
     buildDifficultyGroups(taskResults, {
-      contestGroups: allContests ? 'all' : selectedContestGroups,
+      contestGroups: selectedContestGroups,
       query,
       hideAccepted,
     }),
   );
 
-  function toggleAllContests() {
-    allContests = !allContests;
-    selectedContestGroups.clear();
-  }
-
   function toggleContestGroup(group: ContestTableProviderGroups) {
-    allContests = false;
-    if (selectedContestGroups.has(group)) {
-      selectedContestGroups.delete(group);
-    } else {
-      selectedContestGroups.add(group);
-    }
+    selectedContestGroups = toggleDifficultyContestGroup(selectedContestGroups, group);
+    gradePages.clear();
   }
 </script>
 
 <div class="mb-6 space-y-4">
-  <fieldset>
-    <legend class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-      コンテスト種別（複数選択可）
-    </legend>
-    <div class="flex flex-wrap gap-2">
-      <button
-        type="button"
-        class={chipClass}
-        aria-pressed={allContests}
-        onclick={toggleAllContests}
-      >
-        ALL
-      </button>
-      {#each contestGroups as group (group)}
-        <button
-          type="button"
-          class={chipClass}
-          aria-pressed={selectedContestGroups.has(group)}
-          onclick={() => toggleContestGroup(group)}
-        >
-          {contestTableProviderGroups[group].getMetadata().buttonLabel}
-        </button>
-      {/each}
-    </div>
-  </fieldset>
+  <details class="rounded-lg border border-gray-200 dark:border-gray-700">
+    <summary class="cursor-pointer px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+      {contestFilterLabel}
+    </summary>
+    <fieldset class="px-3 pb-3">
+      <legend class="sr-only">{contestFilterLabel}</legend>
+      <div class="flex flex-wrap gap-1">
+        {#each contestGroups as group (group)}
+          <ContestGroupButton
+            metadata={contestTableProviderGroups[group].getMetadata()}
+            selected={selectedContestGroups.has(group)}
+            onclick={() => toggleContestGroup(group)}
+          />
+        {/each}
+      </div>
+    </fieldset>
+  </details>
 
   <div class="flex flex-wrap items-center gap-4">
     <input
@@ -118,26 +108,28 @@
       aria-label={searchLabel}
       placeholder={searchLabel}
       bind:value={query}
+      oninput={() => gradePages.clear()}
       class="w-full max-w-md rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white"
     />
     <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
       <input
         type="checkbox"
         bind:checked={hideAccepted}
+        onchange={() => gradePages.clear()}
         class="rounded border-gray-300 text-primary-600"
       />
-      AC の問題を非表示
+      AC・解説AC の問題を非表示
     </label>
   </div>
 </div>
 
 {#each groups as group (group.grade)}
   {@const label = group.grade === TaskGrade.PENDING ? '未確定' : getTaskGradeLabel(group.grade)}
+  {@const page = paginateDifficultyTasks(group.visibleTasks, gradePages.get(group.grade) ?? 1)}
   <Accordion flush multiple role="group" aria-label={'難易度 ' + label}>
     <AccordionItem
       bind:open={
-        () => openGrades.get(group.grade) ?? group.grade === groups[0]?.grade,
-        (isOpen) => openGrades.set(group.grade, isOpen)
+        () => openGrades.get(group.grade) ?? false, (isOpen) => openGrades.set(group.grade, isOpen)
       }
     >
       {#snippet header()}
@@ -173,7 +165,7 @@
       {/snippet}
 
       <div class="overflow-auto rounded-md border border-gray-200 dark:border-gray-100">
-        {#if group.visibleTasks.length === 0}
+        {#if page.rows.length === 0}
           <p class="p-3 text-sm text-gray-700 dark:text-gray-300">
             条件に一致する問題がありません。
           </p>
@@ -196,7 +188,7 @@
             </TableHead>
 
             <TableBody class="divide-y divide-gray-200 dark:divide-gray-700">
-              {#each group.visibleTasks as task (createContestTaskPairKey(task.contest_id, task.task_id))}
+              {#each page.rows as task (createContestTaskPairKey(task.contest_id, task.task_id))}
                 <TableBodyRow
                   class={task.status_name === 'ns'
                     ? undefined
@@ -248,6 +240,20 @@
           </Table>
         {/if}
       </div>
+      {#if page.totalPages > 1}
+        <div class="mt-4 flex justify-end">
+          <PaginationNav
+            currentPage={page.currentPage}
+            totalPages={page.totalPages}
+            visiblePages={3}
+            ariaLabel={label + 'のページ切り替え'}
+            previousLabel="前へ"
+            nextLabel="次へ"
+            onPageChange={(pageNumber) => gradePages.set(group.grade, pageNumber)}
+            class="[&_button]:border-gray-300 [&_button]:dark:border-gray-700"
+          />
+        </div>
+      {/if}
     </AccordionItem>
   </Accordion>
 {:else}

@@ -10,7 +10,7 @@ const gradeCell = createRawSnippet<[TaskResult, TaskGrade | null]>(() => ({
   render: () => '<span>−</span>',
 }));
 
-test('uses the original styling for the four difficulty table columns', () => {
+test('starts with the contest filters and grade panels collapsed', () => {
   const task: TaskResult = {
     contest_id: 'abc315',
     task_table_index: 'A',
@@ -25,23 +25,20 @@ test('uses the original styling for the four difficulty table columns', () => {
     is_ac: false,
     updated_at: new Date(0),
   };
+  const anotherGrade = { ...task, task_id: 'abc315_b', task_table_index: 'B', grade: TaskGrade.Q8 };
   const { body } = render(DifficultyTable, {
-    props: { taskResults: [task], myGrades: new Map(), isLoggedIn: false, gradeCell },
+    props: {
+      taskResults: [task, anotherGrade],
+      myGrades: new Map(),
+      isLoggedIn: false,
+      gradeCell,
+    },
   });
 
-  expect(body).toContain('tcdr');
-  expect(body).toContain('aria-label="難易度 10Q"');
-  expect(body).not.toContain('運営グレード');
-  expect(body.match(/<td\b/g)).toHaveLength(4);
-  const header = body.match(/<thead[^>]+class="([^"]+)"/)?.[1]?.split(' ');
-  const row = body.match(/<tbody[^>]*>[\s\S]*?<tr[^>]+class="([^"]+)"/)?.[1]?.split(' ');
-
-  expect(header).toEqual(
-    expect.arrayContaining(['bg-gray-100', 'dark:bg-gray-700', 'dark:text-gray-400']),
-  );
-  expect(row).toEqual(expect.arrayContaining(['bg-white', 'dark:bg-gray-800', 'border-b']));
-  expect(body).toContain('rounded-md border border-gray-200 dark:border-gray-100');
-  expect(body).toMatch(/<td[^>]+class="[^"]*sm:pt-3/);
+  expect(body).toMatch(/<details\b/);
+  expect(body).not.toMatch(/<details\b[^>]*\bopen(?:[\s=>])/);
+  expect(body.match(/aria-expanded="false"/g)).toHaveLength(2);
+  expect(body).not.toContain('<tbody');
 });
 
 test('uses readable colors for the empty difficulty table', () => {

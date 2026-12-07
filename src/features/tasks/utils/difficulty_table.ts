@@ -8,7 +8,7 @@ import {
 } from './contest-table/contest_table_provider_groups';
 
 export type DifficultyFilters = {
-  contestGroups: ReadonlySet<ContestTableProviderGroups> | 'all';
+  contestGroups: ReadonlySet<ContestTableProviderGroups>;
   query: string;
   hideAccepted: boolean;
 };
@@ -20,6 +20,8 @@ type DifficultyGroup = {
 };
 
 export type DifficultyGroups = DifficultyGroup[];
+
+const PAGE_SIZE = 50;
 
 const grades = [
   ...taskGradeValues.filter((grade) => grade !== TaskGrade.PENDING),
@@ -41,23 +43,28 @@ export function toggleDifficultyContestGroup(
   return nextSelection;
 }
 
+export function paginateDifficultyTasks(tasks: TaskResults, requestedPage: number) {
+  const totalPages = Math.max(1, Math.ceil(tasks.length / PAGE_SIZE));
+  const currentPage = Math.min(requestedPage, totalPages);
+  const start = (currentPage - 1) * PAGE_SIZE;
+
+  return { currentPage, totalPages, rows: tasks.slice(start, start + PAGE_SIZE) };
+}
+
 export function buildDifficultyGroups(
   tasks: TaskResults,
   { contestGroups, query, hideAccepted }: DifficultyFilters,
 ): DifficultyGroups {
   const searchTasks = query.trim() ? filterTasksBySearch(tasks, query, tasks.length) : tasks;
-  const contestTasks =
-    contestGroups === 'all'
-      ? searchTasks
-      : [
-          ...new Set(
-            [...contestGroups].flatMap((group) =>
-              contestTableProviderGroups[group]
-                .getAllProviders()
-                .flatMap((provider) => provider.filter(searchTasks)),
-            ),
-          ),
-        ];
+  const contestTasks = [
+    ...new Set(
+      [...contestGroups].flatMap((group) =>
+        contestTableProviderGroups[group]
+          .getAllProviders()
+          .flatMap((provider) => provider.filter(searchTasks)),
+      ),
+    ),
+  ];
 
   const tasksByGrade = new Map<TaskGrade, TaskResults>();
   for (const task of contestTasks.toSorted(compareByContestIdAndTaskId)) {
