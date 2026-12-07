@@ -64,6 +64,36 @@ test.describe('problem list links', () => {
 });
 
 test.describe('category difficulty table', () => {
+  test('restores contest selections from the URL and keeps other parameters', async ({ page }) => {
+    const url = `${TAGGED_DIFFICULTY_URL}&contestGroups=`;
+    await page.goto(`${url}dps#problems`);
+
+    let filters = await openContestFilters(page);
+    const selectedButton = filters.getByRole('button', { pressed: true });
+    await expect(selectedButton).toHaveText('xDPC・x 24 題');
+    await selectedButton.click();
+    await expect(page).toHaveURL(`${url}#problems`);
+
+    await page.reload();
+    filters = await openContestFilters(page);
+    await expect(filters.getByRole('button', { pressed: true })).toHaveCount(0);
+
+    await filters.evaluate((fieldset) => {
+      fieldset
+        .querySelector<HTMLButtonElement>('[aria-label="Filter AtCoder Beginners Selection"]')
+        ?.click();
+      fieldset.querySelector<HTMLButtonElement>('[aria-label="xDPC and x 24 contests"]')?.click();
+    });
+    await expect(page).toHaveURL(`${url}abs%2Cdps#problems`);
+
+    await page.reload();
+    filters = await openContestFilters(page);
+    await expect(filters.getByRole('button', { pressed: true })).toHaveText([
+      'ABS',
+      'xDPC・x 24 題',
+    ]);
+  });
+
   test('displays the same contest group labels as the contest table', async ({ page }) => {
     await page.goto(CONTEST_URL);
     const contestButtons = page.getByRole('button', {

@@ -10,6 +10,14 @@ const gradeCell = createRawSnippet<[TaskResult, TaskGrade | null]>(() => ({
   render: () => '<span>−</span>',
 }));
 
+const tableProps = {
+  myGrades: new Map<string, TaskGrade>(),
+  isLoggedIn: false,
+  gradeCell,
+  selectedContestGroups: new Set(['fromAbc212ToAbc318'] as const),
+  onContestGroupToggle: () => {},
+};
+
 test('starts with the contest filters and grade panels collapsed', () => {
   const task: TaskResult = {
     contest_id: 'abc315',
@@ -28,10 +36,8 @@ test('starts with the contest filters and grade panels collapsed', () => {
   const anotherGrade = { ...task, task_id: 'abc315_b', task_table_index: 'B', grade: TaskGrade.Q8 };
   const { body } = render(DifficultyTable, {
     props: {
+      ...tableProps,
       taskResults: [task, anotherGrade],
-      myGrades: new Map(),
-      isLoggedIn: false,
-      gradeCell,
     },
   });
 
@@ -43,11 +49,20 @@ test('starts with the contest filters and grade panels collapsed', () => {
 
 test('uses readable colors for the empty difficulty table', () => {
   const { body } = render(DifficultyTable, {
-    props: { taskResults: [], myGrades: new Map(), isLoggedIn: false, gradeCell },
+    props: { ...tableProps, taskResults: [] },
   });
 
   const status = body.match(/<p role="status" class="([^"]+)"/);
   expect(status?.[1]?.split(' ')).toEqual(
     expect.arrayContaining(['text-gray-700', 'dark:text-gray-300']),
   );
+});
+
+test('renders the contest selection supplied by the page', () => {
+  const { body } = render(DifficultyTable, {
+    props: { ...tableProps, taskResults: [], selectedContestGroups: new Set(['dps'] as const) },
+  });
+
+  expect(body.match(/aria-pressed="true"/g)).toHaveLength(1);
+  expect(body).toMatch(/<button[^>]*aria-label="xDPC and x 24 contests"[^>]*aria-pressed="true"/);
 });

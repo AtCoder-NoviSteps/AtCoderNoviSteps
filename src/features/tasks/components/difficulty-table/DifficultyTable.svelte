@@ -35,16 +35,14 @@
     contestTableProviderGroups,
     type ContestTableProviderGroups,
   } from '../../utils/contest-table/contest_table_provider_groups';
-  import {
-    buildDifficultyGroups,
-    paginateDifficultyTasks,
-    toggleDifficultyContestGroup,
-  } from '../../utils/difficulty_table';
+  import { buildDifficultyGroups, paginateDifficultyTasks } from '../../utils/difficulty_table';
 
   interface Props {
     taskResults: TaskResults;
     myGrades: Map<string, TaskGrade>;
     isLoggedIn: boolean;
+    selectedContestGroups: ReadonlySet<ContestTableProviderGroups>;
+    onContestGroupToggle: (group: ContestTableProviderGroups) => void;
     gradeCell: Snippet<[TaskResult, TaskGrade | null]>;
   }
 
@@ -52,17 +50,14 @@
   const contestFilterLabel = 'コンテスト種別（複数選択可）';
   const searchLabel = '問題名・問題ID・出典で検索';
 
-  let { taskResults, myGrades, isLoggedIn, gradeCell }: Props = $props();
-
-  let selectedContestGroups = $state(
-    new Set<ContestTableProviderGroups>([
-      'abc319Onwards',
-      'fromAbc212ToAbc318',
-      'fromAbc126ToAbc211',
-      'fromAbc042ToAbc125',
-      'fromAbc001ToAbc041',
-    ]),
-  );
+  let {
+    taskResults,
+    myGrades,
+    isLoggedIn,
+    selectedContestGroups,
+    onContestGroupToggle,
+    gradeCell,
+  }: Props = $props();
   const openGrades = new SvelteMap<TaskGrade, boolean>();
   const gradePages = new SvelteMap<TaskGrade, number>();
   let query = $state('');
@@ -77,10 +72,10 @@
     }),
   );
 
-  function toggleContestGroup(group: ContestTableProviderGroups) {
-    selectedContestGroups = toggleDifficultyContestGroup(selectedContestGroups, group);
+  $effect(() => {
+    selectedContestGroups;
     gradePages.clear();
-  }
+  });
 </script>
 
 <div class="mb-6 space-y-4">
@@ -95,7 +90,7 @@
           <ContestGroupButton
             metadata={contestTableProviderGroups[group].getMetadata()}
             selected={selectedContestGroups.has(group)}
-            onclick={() => toggleContestGroup(group)}
+            onclick={() => onContestGroupToggle(group)}
           />
         {/each}
       </div>
