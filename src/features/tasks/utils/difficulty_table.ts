@@ -26,6 +26,21 @@ const grades = [
   TaskGrade.PENDING,
 ];
 
+export function toggleDifficultyContestGroup(
+  selected: ReadonlySet<ContestTableProviderGroups>,
+  group: ContestTableProviderGroups,
+): Set<ContestTableProviderGroups> {
+  const nextSelection = new Set(selected);
+
+  if (nextSelection.has(group)) {
+    nextSelection.delete(group);
+  } else {
+    nextSelection.add(group);
+  }
+
+  return nextSelection;
+}
+
 export function buildDifficultyGroups(
   tasks: TaskResults,
   { contestGroups, query, hideAccepted }: DifficultyFilters,
@@ -47,6 +62,7 @@ export function buildDifficultyGroups(
   const tasksByGrade = new Map<TaskGrade, TaskResults>();
   for (const task of contestTasks.toSorted(compareByContestIdAndTaskId)) {
     const group = tasksByGrade.get(task.grade);
+
     if (group) {
       group.push(task);
     } else {
@@ -55,17 +71,16 @@ export function buildDifficultyGroups(
   }
 
   return grades.flatMap((grade) => {
-    const matchingTasks = tasksByGrade.get(grade);
-    if (!matchingTasks) {
+    const contestRows = tasksByGrade.get(grade);
+
+    if (!contestRows) {
       return [];
     }
 
     return {
       grade,
-      matchingTasks,
-      visibleTasks: hideAccepted
-        ? matchingTasks.filter((task) => task.status_name !== 'ac')
-        : matchingTasks,
+      matchingTasks: [...new Map(contestRows.map((task) => [task.task_id, task])).values()],
+      visibleTasks: hideAccepted ? contestRows.filter((task) => !task.is_ac) : contestRows,
     };
   });
 }

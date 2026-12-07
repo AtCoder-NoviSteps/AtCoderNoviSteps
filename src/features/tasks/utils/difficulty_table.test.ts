@@ -2,7 +2,10 @@ import { describe, expect, test } from 'vitest';
 
 import { TaskGrade, type TaskResult } from '#lib/types/task.js';
 
-import { buildDifficultyGroups } from './difficulty_table';
+import { countAcceptedTasks } from '#lib/utils/task.js';
+
+import type { ContestTableProviderGroups } from './contest-table/contest_table_provider_groups';
+import { buildDifficultyGroups, toggleDifficultyContestGroup } from './difficulty_table';
 
 const baseTask: TaskResult = {
   contest_id: 'abc185',
@@ -64,6 +67,31 @@ describe('buildDifficultyGroups', () => {
     ]);
   });
 
+  test('counts a shared problem once in progress while retaining its contest rows', () => {
+    const abcRow = {
+      ...baseTask,
+      contest_id: 'abc101',
+      task_table_index: 'C',
+      task_id: 'arc099_a',
+      title: 'Minimization',
+      status_name: 'ac',
+      is_ac: true,
+    };
+    const arcRow = { ...abcRow, contest_id: 'arc099' };
+    const unsolved = { ...baseTask, contest_id: 'abc101', task_id: 'abc101_a' };
+    const [group] = buildDifficultyGroups([arcRow, unsolved, abcRow], {
+      contestGroups: new Set(['fromAbc042ToAbc125', 'fromArc058ToArc103']),
+      query: '',
+      hideAccepted: false,
+    });
+
+    expect(group.visibleTasks).toHaveLength(3);
+    expect(group.visibleTasks).toContain(abcRow);
+    expect(group.visibleTasks).toContain(arcRow);
+    expect(group.matchingTasks).toHaveLength(2);
+    expect(countAcceptedTasks(group.matchingTasks)).toBe(1);
+  });
+
   test('combines contest and text filters', () => {
     const frog = { ...baseTask, contest_id: 'dp', task_id: 'dp_a', title: 'Frog 1' };
     const arc = { ...baseTask, contest_id: 'arc185', task_id: 'arc185_a' };
@@ -86,7 +114,7 @@ describe('buildDifficultyGroups', () => {
     expect(buildDifficultyGroups(tasks, { ...filters, query: 'arc185' })).toEqual([]);
   });
 
-  test('keeps progress unchanged when AC rows are hidden', () => {
+  test('hides AC and editorial AC rows without changing progress', () => {
     const accepted = { ...baseTask, status_name: 'ac', is_ac: true };
     const editorial = {
       ...baseTask,
@@ -95,28 +123,51 @@ describe('buildDifficultyGroups', () => {
       status_name: 'ac_with_editorial',
       is_ac: true,
     };
+    const unsolved = { ...baseTask, task_table_index: 'C', task_id: 'abc185_c' };
 
     expect(
-      buildDifficultyGroups([accepted, editorial], {
-        contestGroups: 'all',
+      buildDifficultyGroups([accepted, editorial, unsolved], {
+        contestGroups: new Set(['fromAbc126ToAbc211']),
         query: '',
         hideAccepted: true,
       }),
     ).toEqual([
-      { grade: TaskGrade.Q8, matchingTasks: [accepted, editorial], visibleTasks: [editorial] },
+      {
+        grade: TaskGrade.Q8,
+        matchingTasks: [accepted, editorial, unsolved],
+        visibleTasks: [unsolved],
+      },
     ]);
   });
 
   test('groups by official grade and puts pending tasks last', () => {
-    const pending = { ...baseTask, contest_id: 'unclassified', grade: TaskGrade.PENDING };
+    const pending = { ...baseTask, task_id: 'abc185_e', grade: TaskGrade.PENDING };
     const hard = { ...baseTask, task_id: 'abc185_f', grade: TaskGrade.D5 };
 
     expect(
       buildDifficultyGroups([pending, hard, baseTask], {
-        contestGroups: 'all',
+        contestGroups: new Set(['fromAbc126ToAbc211']),
         query: '',
         hideAccepted: false,
       }).map((group) => group.grade),
     ).toEqual([TaskGrade.Q8, TaskGrade.D5, TaskGrade.PENDING]);
+  });
+});
+
+describe('toggleDifficultyContestGroup', () => {
+  test('adds an unselected contest group', () => {
+    const selected = new Set<ContestTableProviderGroups>(['fromAbc126ToAbc211']);
+
+    expect(toggleDifficultyContestGroup(selected, 'dps')).toEqual(
+      new Set(['fromAbc126ToAbc211', 'dps']),
+    );
+    expect(selected).toEqual(new Set(['fromAbc126ToAbc211']));
+  });
+
+  test('removes a selected contest group', () => {
+    const selected = new Set<ContestTableProviderGroups>(['dps']);
+
+    expect(toggleDifficultyContestGroup(selected, 'dps')).toEqual(new Set());
+    expect(selected).toEqual(new Set(['dps']));
   });
 });
