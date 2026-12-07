@@ -64,17 +64,32 @@ describe('difficulty table load', () => {
 
   test('loads tasks when personal grades cannot be loaded', async () => {
     const { event } = createEvent('user-42');
-    const taskResults: TaskResults = [];
+    const taskResults: TaskResults = [
+      {
+        contest_id: 'abc315',
+        task_table_index: 'A',
+        task_id: 'abc315_a',
+        title: 'tcdr',
+        grade: TaskGrade.Q10,
+        user_id: undefined,
+        status_name: 'ns',
+        status_id: '4',
+        submission_status_image_path: 'ns.png',
+        submission_status_label_name: '未挑戦',
+        is_ac: false,
+        updated_at: new Date(0),
+      },
+    ];
     const failure = new Error('Vote grades unavailable');
     const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.mocked(getTaskResults).mockResolvedValueOnce(taskResults);
     vi.mocked(getVoteGradesByUser).mockRejectedValueOnce(failure);
 
-    const result = await load(event);
-
-    expect(result.taskResults).toBe(taskResults);
-    expect(result.myGrades).toEqual(new Map());
-    expect(result.isLoggedIn).toBe(true);
+    expect(await load(event)).toMatchObject({
+      taskResults,
+      myGrades: new Map(),
+      isLoggedIn: true,
+    });
     expect(logError).toHaveBeenCalledWith(expect.any(String), failure);
   });
 
