@@ -3,7 +3,7 @@ import {
   type ContestTableProviderGroups,
 } from './contest-table/contest_table_provider_groups';
 
-const CONTEST_GROUPS_PARAMETER = 'contestGroups';
+export const CONTEST_GROUPS_PARAMETER = 'contestGroups';
 const contestGroupKeys = Object.keys(contestTableProviderGroups) as ContestTableProviderGroups[];
 const defaultContestGroups: ContestTableProviderGroups[] = [
   'abc319Onwards',

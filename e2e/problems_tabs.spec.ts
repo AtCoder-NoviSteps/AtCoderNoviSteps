@@ -64,6 +64,48 @@ test.describe('problem list links', () => {
 });
 
 test.describe('category difficulty table', () => {
+  test('restores contest selections after returning from workbooks', async ({ page }) => {
+    const difficultyUrl = `${DIFFICULTY_URL}?contestGroups=dps`;
+    await page.goto(difficultyUrl);
+    const initialFilters = await openContestFilters(page);
+    await expect(initialFilters.getByRole('button', { pressed: true })).toHaveText('xDPC・x 24 題');
+
+    await page.getByRole('link', { name: '問題集', exact: true }).click();
+    await expect(page).toHaveURL(/\/workbooks(?:\?|$)/);
+    await page.getByRole('link', { name: '一覧表', exact: true }).click();
+    await expect(page).toHaveURL(CONTEST_URL);
+    await page.getByRole('link', { name: 'カテゴリ別', exact: true }).click();
+
+    await expect(page).toHaveURL(difficultyUrl);
+    const restoredFilters = await openContestFilters(page);
+    const selectedButton = restoredFilters.getByRole('button', { pressed: true });
+    await expect(selectedButton).toHaveText('xDPC・x 24 題');
+    await selectedButton.click();
+    await expect(page).toHaveURL(`${DIFFICULTY_URL}?contestGroups=`);
+
+    await page.goto(DIFFICULTY_URL);
+    await expect(page).toHaveURL(`${DIFFICULTY_URL}?contestGroups=`);
+    const clearedFilters = await openContestFilters(page);
+    await expect(clearedFilters.getByRole('button', { pressed: true })).toHaveCount(0);
+  });
+
+  test('restores the latest explicit contest selection alongside other URL parameters', async ({
+    page,
+  }) => {
+    await page.goto(`${DIFFICULTY_URL}?contestGroups=dps`);
+    const initialFilters = await openContestFilters(page);
+    await expect(initialFilters.getByRole('button', { pressed: true })).toHaveText('xDPC・x 24 題');
+
+    await page.goto(`${DIFFICULTY_URL}?contestGroups=abs`);
+    const explicitFilters = await openContestFilters(page);
+    await expect(explicitFilters.getByRole('button', { pressed: true })).toHaveText('ABS');
+
+    await page.goto(`${TAGGED_DIFFICULTY_URL}#problems`);
+    await expect(page).toHaveURL(`${TAGGED_DIFFICULTY_URL}&contestGroups=abs#problems`);
+    const restoredFilters = await openContestFilters(page);
+    await expect(restoredFilters.getByRole('button', { pressed: true })).toHaveText('ABS');
+  });
+
   test('restores contest selections from the URL and keeps other parameters', async ({ page }) => {
     const url = `${TAGGED_DIFFICULTY_URL}&contestGroups=`;
     await page.goto(`${url}dps#problems`);
