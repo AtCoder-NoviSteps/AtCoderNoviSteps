@@ -21,7 +21,12 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
 
   const [taskResults, myGrades] = await Promise.all([
     tagIds ? getTasksWithTagIds(tagIds, userId) : getTaskResults(userId),
-    userId ? getVoteGradesByUser(userId) : new Map<string, TaskGrade>(),
+    userId
+      ? getVoteGradesByUser(userId).catch((error) => {
+          console.error('Failed to load personal vote grades:', error);
+          return new Map<string, TaskGrade>();
+        })
+      : new Map<string, TaskGrade>(),
   ]);
 
   return {
