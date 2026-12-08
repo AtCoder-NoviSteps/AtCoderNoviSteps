@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { afterNavigate, goto } from '$app/navigation';
+  import { untrack } from 'svelte';
+  import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
 
@@ -27,12 +28,13 @@
   );
   let contestGroupNavigation = Promise.resolve();
 
-  afterNavigate(({ to }) => {
-    if (to?.route.id !== '/problems/difficulty') {
+  // The layout may mount this page after the cross-route afterNavigate callbacks have run.
+  $effect(() => {
+    if (page.route.id !== '/problems/difficulty') {
       return;
     }
 
-    const url = new URL(to.url);
+    const url = new URL(currentUrl.href);
     const contestGroups = url.searchParams.get(CONTEST_GROUPS_PARAMETER);
 
     try {
@@ -45,7 +47,7 @@
 
       if (savedContestGroups !== null) {
         url.searchParams.set(CONTEST_GROUPS_PARAMETER, savedContestGroups);
-        void replaceContestGroupsUrl(url);
+        untrack(() => void replaceContestGroupsUrl(url));
       }
     } catch (error) {
       console.warn('Failed to access saved difficulty contest groups:', error);

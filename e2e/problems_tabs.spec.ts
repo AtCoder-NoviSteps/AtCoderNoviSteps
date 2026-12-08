@@ -29,6 +29,14 @@ async function openContestFilters(page: Page) {
   return page.getByRole('group', { name: CONTEST_FILTERS });
 }
 
+async function returnToCategoryFromWorkbooks(page: Page) {
+  await page.getByRole('link', { name: '問題集', exact: true }).click();
+  await expect(page).toHaveURL(/\/workbooks(?:\?|$)/);
+  await page.getByRole('link', { name: '一覧表', exact: true }).click();
+  await expect(page).toHaveURL(CONTEST_URL);
+  await page.getByRole('link', { name: 'カテゴリ別', exact: true }).click();
+}
+
 // Custom properties keep their declared text, so resolve through `color` to match computed styles.
 async function resolveThemeColor(page: Page, variable: string): Promise<string> {
   return page.evaluate((name) => {
@@ -70,12 +78,7 @@ test.describe('category difficulty table', () => {
     const initialFilters = await openContestFilters(page);
     await expect(initialFilters.getByRole('button', { pressed: true })).toHaveText('xDPC・x 24 題');
 
-    await page.getByRole('link', { name: '問題集', exact: true }).click();
-    await expect(page).toHaveURL(/\/workbooks(?:\?|$)/);
-    await page.getByRole('link', { name: '一覧表', exact: true }).click();
-    await expect(page).toHaveURL(CONTEST_URL);
-    await page.getByRole('link', { name: 'カテゴリ別', exact: true }).click();
-
+    await returnToCategoryFromWorkbooks(page);
     await expect(page).toHaveURL(difficultyUrl);
     const restoredFilters = await openContestFilters(page);
     const selectedButton = restoredFilters.getByRole('button', { pressed: true });
@@ -83,7 +86,7 @@ test.describe('category difficulty table', () => {
     await selectedButton.click();
     await expect(page).toHaveURL(`${DIFFICULTY_URL}?contestGroups=`);
 
-    await page.goto(DIFFICULTY_URL);
+    await returnToCategoryFromWorkbooks(page);
     await expect(page).toHaveURL(`${DIFFICULTY_URL}?contestGroups=`);
     const clearedFilters = await openContestFilters(page);
     await expect(clearedFilters.getByRole('button', { pressed: true })).toHaveCount(0);
