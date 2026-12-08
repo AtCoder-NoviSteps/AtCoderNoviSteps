@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import {
   buildDifficultyContestGroupsUrl,
   parseDifficultyContestGroups,
+  resolveDifficultyContestGroupsSync,
 } from './difficulty_contest_group_url';
 
 describe('parseDifficultyContestGroups', () => {
@@ -48,5 +49,54 @@ describe('buildDifficultyContestGroupsUrl', () => {
     const updatedUrl = buildDifficultyContestGroupsUrl(url, new Set());
 
     expect(updatedUrl.search).toBe('?contestGroups=');
+  });
+});
+
+describe('resolveDifficultyContestGroupsSync', () => {
+  test('saves the explicit URL value even when a saved value exists', () => {
+    const params = new URLSearchParams('contestGroups=dps');
+
+    expect(resolveDifficultyContestGroupsSync(params, 'abs')).toEqual({
+      action: 'save',
+      value: 'dps',
+    });
+  });
+
+  test('saves the URL value when no selection is stored', () => {
+    const params = new URLSearchParams('contestGroups=dps');
+
+    expect(resolveDifficultyContestGroupsSync(params, null)).toEqual({
+      action: 'save',
+      value: 'dps',
+    });
+  });
+
+  test('saves an explicitly empty URL value over the saved selection', () => {
+    const params = new URLSearchParams('contestGroups=');
+
+    expect(resolveDifficultyContestGroupsSync(params, 'dps')).toEqual({
+      action: 'save',
+      value: '',
+    });
+  });
+
+  test('restores the saved selection when the URL omits the parameter', () => {
+    const params = new URLSearchParams('tagIds=1');
+
+    expect(resolveDifficultyContestGroupsSync(params, 'dps')).toEqual({
+      action: 'restore',
+      value: 'dps',
+    });
+  });
+
+  test('restores an explicitly empty saved selection', () => {
+    expect(resolveDifficultyContestGroupsSync(new URLSearchParams(), '')).toEqual({
+      action: 'restore',
+      value: '',
+    });
+  });
+
+  test('leaves the default when both values are absent', () => {
+    expect(resolveDifficultyContestGroupsSync(new URLSearchParams(), null)).toBeNull();
   });
 });

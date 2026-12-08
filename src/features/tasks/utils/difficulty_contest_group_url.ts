@@ -32,3 +32,20 @@ export function buildDifficultyContestGroupsUrl(
   updatedUrl.searchParams.set(CONTEST_GROUPS_PARAMETER, selected.join(','));
   return updatedUrl;
 }
+
+export function resolveDifficultyContestGroupsSync(
+  params: Pick<URLSearchParams, 'get'>,
+  savedValue: string | null,
+): { action: 'save' | 'restore'; value: string } | null {
+  const urlValue = params.get(CONTEST_GROUPS_PARAMETER);
+
+  if (urlValue !== null) {
+    return { action: 'save', value: urlValue };
+  }
+
+  if (savedValue !== null) {
+    return { action: 'restore', value: savedValue };
+  }
+
+  return null;
+}

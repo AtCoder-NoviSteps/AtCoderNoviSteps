@@ -11,6 +11,7 @@
     buildDifficultyContestGroupsUrl,
     CONTEST_GROUPS_PARAMETER,
     parseDifficultyContestGroups,
+    resolveDifficultyContestGroupsSync,
   } from '#features/tasks/utils/difficulty_contest_group_url.js';
   import { toggleDifficultyContestGroup } from '#features/tasks/utils/difficulty_table.js';
   import MyGradePicker from '#features/votes/components/MyGradePicker.svelte';
@@ -34,21 +35,22 @@
       return;
     }
 
-    const url = new URL(currentUrl.href);
-    const contestGroups = url.searchParams.get(CONTEST_GROUPS_PARAMETER);
-
     try {
-      if (contestGroups !== null) {
-        sessionStorage.setItem(CONTEST_GROUPS_STORAGE_KEY, contestGroups);
+      const savedValue = sessionStorage.getItem(CONTEST_GROUPS_STORAGE_KEY);
+      const update = resolveDifficultyContestGroupsSync(currentUrl.searchParams, savedValue);
+
+      if (update === null) {
         return;
       }
 
-      const savedContestGroups = sessionStorage.getItem(CONTEST_GROUPS_STORAGE_KEY);
-
-      if (savedContestGroups !== null) {
-        url.searchParams.set(CONTEST_GROUPS_PARAMETER, savedContestGroups);
-        untrack(() => void replaceContestGroupsUrl(url));
+      if (update.action === 'save') {
+        sessionStorage.setItem(CONTEST_GROUPS_STORAGE_KEY, update.value);
+        return;
       }
+
+      const url = new URL(currentUrl.href);
+      url.searchParams.set(CONTEST_GROUPS_PARAMETER, update.value);
+      untrack(() => void replaceContestGroupsUrl(url));
     } catch (error) {
       console.warn('Failed to access saved difficulty contest groups:', error);
     }
