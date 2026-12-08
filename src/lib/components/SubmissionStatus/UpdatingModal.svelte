@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { enhance } from '$app/forms';
+  import { enhance, type SubmitFunction } from '$app/forms';
 
   import { Button, Modal, Select } from 'flowbite-svelte';
 
@@ -20,6 +20,7 @@
   let isOpenModal = $state(false);
   let selectedTaskResult = $state<TaskResult | null>(null);
   let selectedSubmissionStatus: string = $state('');
+  let isSubmitting = $state(false);
 
   export function openModal(taskResult: TaskResult): void {
     isOpenModal = true;
@@ -39,27 +40,31 @@
   const FAILED_TO_UPDATE_SUBMISSION_STATUS =
     '回答状況の更新に失敗しました。もう一度試してください。';
 
-  async function handleSubmit(event: Event) {
-    event.preventDefault();
-
-    try {
-      const response = await fetch('?/update', {
-        method: 'POST',
-        body: new FormData(event.target as HTMLFormElement),
-      });
-
-      if (!response.ok) {
-        errorMessageStore.setAndClearAfterTimeout(FAILED_TO_UPDATE_SUBMISSION_STATUS, 10000);
-        return;
-      }
-
-      errorMessageStore.setAndClearAfterTimeout(null);
-      isOpenModal = false;
-    } catch (error) {
-      console.error('Failed to update submission status: ', error);
-      errorMessageStore.setAndClearAfterTimeout(FAILED_TO_UPDATE_SUBMISSION_STATUS, 10000);
+  const handleSubmit: SubmitFunction = ({ cancel }) => {
+    if (isSubmitting) {
+      cancel();
+      return;
     }
-  }
+
+    isSubmitting = true;
+    return async ({ result, update }) => {
+      try {
+        if (result.type !== 'success') {
+          errorMessageStore.setAndClearAfterTimeout(FAILED_TO_UPDATE_SUBMISSION_STATUS, 10000);
+          return;
+        }
+
+        await update({ navigate: false });
+        errorMessageStore.setAndClearAfterTimeout(null);
+        isOpenModal = false;
+      } catch (error) {
+        console.error('Failed to update submission status:', error);
+        errorMessageStore.setAndClearAfterTimeout(FAILED_TO_UPDATE_SUBMISSION_STATUS, 10000);
+      } finally {
+        isSubmitting = false;
+      }
+    };
+  };
 </script>
 
 {#if isLoggedIn && selectedTaskResult}
@@ -69,7 +74,7 @@
     title="{getContestNameLabel(selectedTaskResult.contest_id)} - {selectedTaskResult.title}"
     outsideclose={true}
   >
-    <form method="POST" action="?/update" onsubmit={handleSubmit} use:enhance>
+    <form method="POST" action="?/update" use:enhance={handleSubmit}>
       <!-- 問題名-->
       <InputFieldWrapper
         inputFieldType="hidden"
@@ -86,7 +91,7 @@
         bind:value={selectedSubmissionStatus}
       />
 
-      <Button type="submit" class="w-full">回答を更新</Button>
+      <Button type="submit" class="w-full" disabled={isSubmitting}>回答を更新</Button>
     </form>
   </Modal>
 {/if}

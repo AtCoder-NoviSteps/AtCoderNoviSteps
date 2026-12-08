@@ -5,9 +5,8 @@ import { submitLoginForm, submitSignupForm } from './helpers/auth';
  * Opens the submission status dropdown for a given task on the /problems page.
  *
  * Steps:
- *  1. Click the contest table tab (in case it is not the default)
- *  2. Click the contest group button identified by contestGroupAriaLabel
- *  3. Click the dropdown trigger inside the cell identified by contestId and taskIndex
+ *  1. Click the contest group button identified by contestGroupAriaLabel
+ *  2. Click the dropdown trigger inside the cell identified by contestId and taskIndex
  *
  * The dropdown items are not in the DOM until the trigger is clicked (Flowbite renders them lazily).
  *
@@ -21,7 +20,6 @@ async function openProblemSubmissionDropdown(
   contestId: string,
   taskIndex: string,
 ): Promise<void> {
-  await page.getByRole('tab', { name: 'コンテスト別（アルファ版）' }).click();
   await page.getByLabel(contestGroupAriaLabel).click();
   await page.locator(`#${contestId}-${taskIndex}`).getByLabel('Update submission status').click();
 }

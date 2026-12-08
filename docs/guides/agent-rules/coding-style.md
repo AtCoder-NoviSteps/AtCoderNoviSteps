@@ -32,6 +32,7 @@ Before writing logic, decide which layer it belongs to:
 ## Error and Type Clarity
 
 - **Braces**: always for single-statement `if` blocks.
+- **Blank lines around `if`**: separate declarations from a following `if` block with a blank line, and leave a blank line after the block; oxfmt does not enforce this.
 - **Catch blocks**: never silent; re-throw, log, or comment.
 - **Plural aliases**: `type Items = Item[]` in signatures.
 - **TSDoc**: add only when behavior or constraints are non-obvious.

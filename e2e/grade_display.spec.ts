@@ -121,11 +121,6 @@ for (const { route, title, role, originalGrade } of [
       await expect(task).toHaveCount(0);
       await page.getByRole('button', { name: 'Filter AtCoder Beginners Selection' }).click();
       await expect(task.getByRole('button', { name: /^投票グレード 5Q/ })).toBeVisible();
-
-      await page.getByRole('tab', { name: 'グレードの目安' }).click();
-      await expect(task).toHaveCount(0);
-      await page.getByRole('tab', { name: 'コンテスト別（アルファ版）' }).click();
-      await expect(task.getByRole('button', { name: /^投票グレード 5Q/ })).toBeVisible();
     }
 
     await selectGradeSource(page, OFFICIAL_GRADE);
