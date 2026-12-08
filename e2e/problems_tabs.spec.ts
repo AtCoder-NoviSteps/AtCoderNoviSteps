@@ -72,6 +72,8 @@ test.describe('category difficulty table', () => {
     const beginnersSelection = { name: 'Filter AtCoder Beginners Selection', exact: true };
     const contestButton = page.getByRole('button', beginnersSelection);
     await expect(contestButton).toHaveText('ABS');
+    await contestButton.click();
+    await expect(contestButton).toHaveAttribute('aria-pressed', 'true');
     const contestButtonClass = await contestButton.getAttribute('class');
     const contestLabels = (await contestButtons.allTextContents()).map((label) => label.trim());
 
@@ -79,10 +81,10 @@ test.describe('category difficulty table', () => {
     await expect(page.getByRole('group', { name: CONTEST_FILTERS })).toBeHidden();
     const filters = await openContestFilters(page);
     await expect(filters.getByRole('button')).toHaveText(contestLabels);
-    await expect(filters.getByRole('button', beginnersSelection)).toHaveAttribute(
-      'class',
-      contestButtonClass ?? '',
-    );
+    const categoryButton = filters.getByRole('button', beginnersSelection);
+    await categoryButton.click();
+    await expect(categoryButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(categoryButton).toHaveAttribute('class', contestButtonClass ?? '');
   });
 
   test('paginates a grade at 50 rows and resets pagination on search', async ({ page }) => {
