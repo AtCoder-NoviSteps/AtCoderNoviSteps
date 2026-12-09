@@ -1,21 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { expectCurrentPage, goToPage } from './helpers/admin_pagination';
+import { expectCurrentPage, getPageButton } from './helpers/admin_pagination';
 import { loginAsAdmin } from './helpers/auth';
 
 const TIMEOUT = 60 * 1000;
 const TASK_IMPORT_URL = '/tasks';
 
-// One more contest than the 20-row page size, so page 2 holds only the last one.
-const importContests = Array.from({ length: 21 }, (_, index) => {
-  const round = String(index + 1).padStart(3, '0');
-  const contestId = `abc${round}`;
-
+function buildImportContest(contestId: string, title: string) {
   return {
     id: contestId,
-    start_epoch_second: 1381579200 + index * 7 * 24 * 60 * 60,
+    start_epoch_second: 1381579200,
     duration_second: 2 * 60 * 60,
-    title: `AtCoder Beginner Contest ${round}`,
+    title,
     tasks: [
       {
         id: `${contestId}_1`,
@@ -26,7 +22,17 @@ const importContests = Array.from({ length: 21 }, (_, index) => {
       },
     ],
   };
-});
+}
+
+// 21 ABC contests still span two 20-row pages after an 'abc' search drops the ARC contest.
+const importContests = [
+  ...Array.from({ length: 21 }, (_, index) => {
+    const round = String(index + 1).padStart(3, '0');
+
+    return buildImportContest(`abc${round}`, `AtCoder Beginner Contest ${round}`);
+  }),
+  buildImportContest('arc001', 'AtCoder Regular Contest 001'),
+];
 
 // SvelteKit decodes action data with devalue: a flat array whose containers refer to children by index.
 function serializeActionData(value: unknown): string {
@@ -81,14 +87,21 @@ test.describe('task import page (/tasks)', () => {
       await expect(rows).toHaveCount(20, { timeout: TIMEOUT });
       await expectCurrentPage(page, 1);
 
-      await goToPage(page, 2);
+      await getPageButton(page, 2).click();
       await expectCurrentPage(page, 2);
-      await expect(rows).toHaveText([/AtCoder Beginner Contest 021/]);
+      await expect(rows).toHaveText([
+        /AtCoder Beginner Contest 021/,
+        /AtCoder Regular Contest 001/,
+      ]);
 
-      // 'abc' still matches every contest, so only the reset (not clamping) brings back page 1.
+      // 'abc' still leaves two pages, so only the reset (not clamping) brings back page 1.
       await page.getByPlaceholder('コンテストID・コンテスト名・問題名で検索').fill('abc');
+      await expect(getPageButton(page, 2)).toBeVisible();
       await expectCurrentPage(page, 1);
       await expect(rows).toHaveCount(20);
+
+      await getPageButton(page, 2).click();
+      await expect(rows).toHaveText([/AtCoder Beginner Contest 021/]);
     });
   });
 });

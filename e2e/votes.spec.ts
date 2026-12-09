@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-import { expectCurrentPage, goToPage } from './helpers/admin_pagination';
+import { expectCurrentPage, getPageButton } from './helpers/admin_pagination';
 import { loginAsAdmin, loginAsUser } from './helpers/auth';
 
 const TIMEOUT = 60 * 1000;
@@ -236,12 +236,14 @@ test.describe('grade management page (/tasks/grade)', () => {
       await expectCurrentPage(page, 1);
       const firstPageRows = await rows.allInnerTexts();
 
-      await goToPage(page, 2);
+      await getPageButton(page, 2).click();
       await expectCurrentPage(page, 2);
+      await expect(rows).not.toHaveCount(0);
       await expect(rows).not.toHaveText(firstPageRows);
 
       // 'ab' still spans several pages, so only the reset (not clamping) brings back page 1.
       await search.fill('ab');
+      await expect(getPageButton(page, 2)).toBeVisible();
       await expectCurrentPage(page, 1);
     });
   });
