@@ -73,6 +73,8 @@ test.describe('problem list links', () => {
 
 test.describe('category difficulty table', () => {
   test('restores contest selections after returning from workbooks', async ({ page }) => {
+    // Workbooks require login; anonymous users are redirected to the login page.
+    await loginAsUser(page);
     const difficultyUrl = `${DIFFICULTY_URL}?contestGroups=dps`;
     await page.goto(difficultyUrl);
     const initialFilters = await openContestFilters(page);
