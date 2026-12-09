@@ -51,7 +51,7 @@ export const ICPC_PRELIM_OLDEST_YEAR = 1998;
 export const ICPC_PRELIM_LATEST_YEAR = 2026;
 
 export const ICPC_REGIONAL_OLDEST_YEAR = 1998;
-export const ICPC_REGIONAL_LATEST_YEAR = 2024;
+export const ICPC_REGIONAL_LATEST_YEAR = 2025;
 
 export const JAG_PRELIM_OLDEST_YEAR = 2005;
 export const JAG_PRELIM_LATEST_YEAR = 2026;
@@ -62,7 +62,7 @@ const JAG_PRELIM_YEARS_HELD_AS_A_AND_B = new Set([2016]);
 export const PCK_PRELIM_OLDEST_YEAR = 2004;
 export const PCK_PRELIM_LATEST_YEAR = 2026;
 export const PCK_FINAL_OLDEST_YEAR = 2003;
-export const PCK_FINAL_LATEST_YEAR = 2025;
+export const PCK_FINAL_LATEST_YEAR = 2026;
 
 export const PAST_OLDEST_ROUND = 1;
 export const PAST_LATEST_ROUND = 24;

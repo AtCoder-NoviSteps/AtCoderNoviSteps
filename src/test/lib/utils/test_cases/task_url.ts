@@ -148,6 +148,7 @@ export const aojCourses = courses.flatMap((course) =>
 //   - Recent contests (2023+): 4xxx
 //   - Older contests: 0xxx
 const pckContests = [
+  { contestId: 'PCKFinal2026', tasks: ['4096', '4108'] },
   { contestId: 'PCKPrelim2026', tasks: ['4084', '4086', '4095'] },
   { contestId: 'PCKFinal2025', tasks: ['4071', '4083'] },
   { contestId: 'PCKPrelim2023', tasks: ['4012', '4013', '4022'] },
@@ -214,6 +215,7 @@ const icpcContests = [
   { contestId: 'ICPCPrelim2024', tasks: ['1672', '1673'] },
   { contestId: 'ICPCRegional2023', tasks: ['1444', '1445'] },
   { contestId: 'ICPCRegional2024', tasks: ['1455', '1456'] },
+  { contestId: 'ICPCRegional2025', tasks: ['1467', '1478'] },
 ];
 
 export const aojIcpc = icpcContests.flatMap((icpc) =>

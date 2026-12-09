@@ -763,6 +763,7 @@ export const aojCourses = aojCoursesData.map(({ name, contestId }) =>
 );
 
 const aojPckContestData = [
+  { name: 'AOJ, PCK Final 2026', contestId: 'PCKFinal2026' },
   { name: 'AOJ, PCK Prelim 2026', contestId: 'PCKPrelim2026' },
   { name: 'AOJ, PCK Final 2025', contestId: 'PCKFinal2025' },
   { name: 'AOJ, PCK Prelim 2004', contestId: 'PCKPrelim2004' },
@@ -843,6 +844,7 @@ const aojIcpcContestData = [
   { name: 'AOJ, ICPC Prelim 2024', contestId: 'ICPCPrelim2024' },
   { name: 'AOJ, ICPC Regional 2023', contestId: 'ICPCRegional2023' },
   { name: 'AOJ, ICPC Regional 2024', contestId: 'ICPCRegional2024' },
+  { name: 'AOJ, ICPC Regional 2025', contestId: 'ICPCRegional2025' },
 ];
 
 export const aojIcpc = aojIcpcContestData.map(({ name, contestId }) =>

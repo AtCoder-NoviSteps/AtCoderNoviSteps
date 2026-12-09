@@ -304,7 +304,7 @@ describe('prepareContestProviderPresets', () => {
       expect(prelimKeys.at(0)).toBe('AOJ_PCK::Prelim2026');
       expect(prelimKeys.at(1)).toBe('AOJ_PCK::Prelim2025');
       expect(prelimKeys.at(-1)).toBe('AOJ_PCK::Prelim2004');
-      expect(finalKeys.at(0)).toBe('AOJ_PCK::Final2025');
+      expect(finalKeys.at(0)).toBe('AOJ_PCK::Final2026');
       expect(finalKeys.at(-1)).toBe('AOJ_PCK::Final2003');
       expect(prelim.getSize()).toBe(PCK_PRELIM_LATEST_YEAR - PCK_PRELIM_OLDEST_YEAR + 1);
       expect(final.getSize()).toBe(PCK_FINAL_LATEST_YEAR - PCK_FINAL_OLDEST_YEAR + 1);
@@ -342,7 +342,7 @@ describe('prepareContestProviderPresets', () => {
         buttonLabel: 'ICPC アジア地区',
         ariaLabel: 'Filter ICPC Asia Regional',
       });
-      expect(providerKeys.at(0)).toBe('AOJ_ICPC::2024');
+      expect(providerKeys.at(0)).toBe('AOJ_ICPC::2025');
       expect(providerKeys.at(-1)).toBe('AOJ_ICPC::1998');
       expect(group.getSize()).toBe(ICPC_REGIONAL_LATEST_YEAR - ICPC_REGIONAL_OLDEST_YEAR + 1);
       expect(group.getProvider(ContestType.AOJ_ICPC, '2024')).toBeDefined();
