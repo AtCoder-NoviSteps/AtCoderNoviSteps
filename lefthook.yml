@@ -7,6 +7,7 @@ pre-commit:
       # Without the flag, oxfmt exits 2 when every staged file is ignored (e.g. prisma/ERD.md)
       run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
       glob: '**/*.{js,jsx,ts,tsx,md,svelte}'
+      stage_fixed: true
 
     - name: oxlint
       run: pnpm exec oxlint --deny-warnings {staged_files}
