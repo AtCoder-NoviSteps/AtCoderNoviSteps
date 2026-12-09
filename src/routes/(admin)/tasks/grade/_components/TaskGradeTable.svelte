@@ -63,7 +63,7 @@
     <Input aria-label="Search tasks" placeholder="問題名・問題ID・出典で検索" bind:value={search} />
   </div>
 
-  {@render paginationNav()}
+  {@render paginationNav('ページ切り替え（表の上）')}
 </div>
 
 <div class="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
@@ -129,15 +129,17 @@
 
 {#if page.totalPages > 1}
   <div class="mt-4 flex justify-end">
-    {@render paginationNav()}
+    {@render paginationNav('ページ切り替え（表の下）')}
   </div>
 {/if}
 
-{#snippet paginationNav()}
+<!-- Distinct labels keep the two navigation landmarks distinguishable. -->
+{#snippet paginationNav(ariaLabel: string)}
   {#if page.totalPages > 1}
     <PaginationNav
       currentPage={page.currentPage}
       totalPages={page.totalPages}
+      {ariaLabel}
       onPageChange={(pageNumber) => {
         currentPage = pageNumber;
       }}

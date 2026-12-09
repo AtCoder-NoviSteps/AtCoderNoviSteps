@@ -121,7 +121,7 @@
     <div class="flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <TaskSearchBox bind:value={searchQuery} />
-        {@render paginationNav()}
+        {@render paginationNav('ページ切り替え（表の上）')}
       </div>
 
       <TaskTableForImport
@@ -136,16 +136,18 @@
       {/if}
 
       <div class="flex justify-end">
-        {@render paginationNav()}
+        {@render paginationNav('ページ切り替え（表の下）')}
       </div>
     </div>
   {/if}
 </div>
 
-{#snippet paginationNav()}
+<!-- Distinct labels keep the two navigation landmarks distinguishable. -->
+{#snippet paginationNav(ariaLabel: string)}
   <PaginationNav
     currentPage={page.currentPage}
     totalPages={page.totalPages}
+    {ariaLabel}
     onPageChange={(pageNumber) => {
       currentPage = pageNumber;
     }}
