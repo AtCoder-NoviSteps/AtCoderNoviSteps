@@ -80,7 +80,8 @@ test.describe('task import page (/tasks)', () => {
     test('paginates fetched contests at 20 rows and returns to page 1 on search', async ({
       page,
     }) => {
-      await page.goto(TASK_IMPORT_URL);
+      // A click before hydration submits the form natively and navigates to the stubbed JSON.
+      await page.goto(TASK_IMPORT_URL, { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: '問題を取得' }).click();
       const rows = page.locator('tbody tr');
 
