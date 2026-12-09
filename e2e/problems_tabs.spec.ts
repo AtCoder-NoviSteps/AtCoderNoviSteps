@@ -29,6 +29,14 @@ async function openContestFilters(page: Page) {
   return page.getByRole('group', { name: CONTEST_FILTERS });
 }
 
+async function returnToCategoryFromWorkbooks(page: Page) {
+  await page.getByRole('link', { name: '問題集', exact: true }).click();
+  await expect(page).toHaveURL(/\/workbooks(?:\?|$)/);
+  await page.getByRole('link', { name: '一覧表', exact: true }).click();
+  await expect(page).toHaveURL(CONTEST_URL);
+  await page.getByRole('link', { name: 'カテゴリ別', exact: true }).click();
+}
+
 // Custom properties keep their declared text, so resolve through `color` to match computed styles.
 async function resolveThemeColor(page: Page, variable: string): Promise<string> {
   return page.evaluate((name) => {
@@ -64,6 +72,75 @@ test.describe('problem list links', () => {
 });
 
 test.describe('category difficulty table', () => {
+  test('restores contest selections after returning from workbooks', async ({ page }) => {
+    // Workbooks require login; anonymous users are redirected to the login page.
+    await loginAsUser(page);
+    const difficultyUrl = `${DIFFICULTY_URL}?contestGroups=dps`;
+    await page.goto(difficultyUrl);
+    const initialFilters = await openContestFilters(page);
+    await expect(initialFilters.getByRole('button', { pressed: true })).toHaveText('xDPC・x 24 題');
+
+    await returnToCategoryFromWorkbooks(page);
+    await expect(page).toHaveURL(difficultyUrl);
+    const restoredFilters = await openContestFilters(page);
+    const selectedButton = restoredFilters.getByRole('button', { pressed: true });
+    await expect(selectedButton).toHaveText('xDPC・x 24 題');
+    await selectedButton.click();
+    await expect(page).toHaveURL(`${DIFFICULTY_URL}?contestGroups=`);
+
+    await returnToCategoryFromWorkbooks(page);
+    await expect(page).toHaveURL(`${DIFFICULTY_URL}?contestGroups=`);
+    const clearedFilters = await openContestFilters(page);
+    await expect(clearedFilters.getByRole('button', { pressed: true })).toHaveCount(0);
+  });
+
+  test('restores the latest explicit contest selection alongside other URL parameters', async ({
+    page,
+  }) => {
+    await page.goto(`${DIFFICULTY_URL}?contestGroups=dps`);
+    const initialFilters = await openContestFilters(page);
+    await expect(initialFilters.getByRole('button', { pressed: true })).toHaveText('xDPC・x 24 題');
+
+    await page.goto(`${DIFFICULTY_URL}?contestGroups=abs`);
+    const explicitFilters = await openContestFilters(page);
+    await expect(explicitFilters.getByRole('button', { pressed: true })).toHaveText('ABS');
+
+    await page.goto(`${TAGGED_DIFFICULTY_URL}#problems`);
+    await expect(page).toHaveURL(`${TAGGED_DIFFICULTY_URL}&contestGroups=abs#problems`);
+    const restoredFilters = await openContestFilters(page);
+    await expect(restoredFilters.getByRole('button', { pressed: true })).toHaveText('ABS');
+  });
+
+  test('restores contest selections from the URL and keeps other parameters', async ({ page }) => {
+    const url = `${TAGGED_DIFFICULTY_URL}&contestGroups=`;
+    await page.goto(`${url}dps#problems`);
+
+    let filters = await openContestFilters(page);
+    const selectedButton = filters.getByRole('button', { pressed: true });
+    await expect(selectedButton).toHaveText('xDPC・x 24 題');
+    await selectedButton.click();
+    await expect(page).toHaveURL(`${url}#problems`);
+
+    await page.reload();
+    filters = await openContestFilters(page);
+    await expect(filters.getByRole('button', { pressed: true })).toHaveCount(0);
+
+    await filters.evaluate((fieldset) => {
+      fieldset
+        .querySelector<HTMLButtonElement>('[aria-label="Filter AtCoder Beginners Selection"]')
+        ?.click();
+      fieldset.querySelector<HTMLButtonElement>('[aria-label="xDPC and x 24 contests"]')?.click();
+    });
+    await expect(page).toHaveURL(`${url}abs%2Cdps#problems`);
+
+    await page.reload();
+    filters = await openContestFilters(page);
+    await expect(filters.getByRole('button', { pressed: true })).toHaveText([
+      'ABS',
+      'xDPC・x 24 題',
+    ]);
+  });
+
   test('displays the same contest group labels as the contest table', async ({ page }) => {
     await page.goto(CONTEST_URL);
     const contestButtons = page.getByRole('button', {
