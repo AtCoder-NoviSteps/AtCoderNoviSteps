@@ -7,6 +7,7 @@
   import type { Contests } from '#lib/contests/types/contest.js';
 
   import { importSourceEntries, type ContestTaskImportSource } from '#lib/clients/index.js';
+  import { paginate } from '#lib/utils/pagination.js';
 
   import HeadingOne from '#lib/components/HeadingOne.svelte';
   import SpinnerWrapper from '#lib/components/SpinnerWrapper.svelte';
@@ -75,10 +76,7 @@
     currentPage = 1;
   });
 
-  const pagedContests = $derived(
-    filteredContests.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-  );
-  const totalPages = $derived(Math.max(1, Math.ceil(filteredContests.length / PAGE_SIZE)));
+  const page = $derived(paginate(filteredContests, currentPage, PAGE_SIZE));
 </script>
 
 <div class="container mx-auto w-5/6">
@@ -127,7 +125,7 @@
       </div>
 
       <TaskTableForImport
-        importContests={pagedContests}
+        importContests={page.rows}
         source={selectedSource}
         onImportSuccess={handleImportSuccess}
         onImportError={handleImportError}
@@ -146,10 +144,10 @@
 
 {#snippet paginationNav()}
   <PaginationNav
-    {currentPage}
-    {totalPages}
-    onPageChange={(page) => {
-      currentPage = page;
+    currentPage={page.currentPage}
+    totalPages={page.totalPages}
+    onPageChange={(pageNumber) => {
+      currentPage = pageNumber;
     }}
     class="[&_button]:border-gray-300 [&_button]:dark:border-gray-700"
   />
