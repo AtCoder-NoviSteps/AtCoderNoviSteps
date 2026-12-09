@@ -136,6 +136,12 @@ SvelteKit's response format for form actions differs by outcome:
 
 Parse the response body with a typed deserialize helper — not raw `JSON.parse`. `$app/forms` (`deserialize`) is not resolvable outside SvelteKit, so define a local `ActionResultLike` type and a `deserializeActionResult(text)` wrapper in the E2E helper (see `e2e/workbook_edit.spec.ts` for reference). Assert `type` and `location` from the deserialized result for redirect checks, and `response.status` for error checks.
 
+## Stubbing Form Actions
+
+Stub an action that calls external APIs with `page.route` on `url.search === '?/<action>'`, returning `{ type: 'success', status: 200, data }` with `data` devalue-encoded (see `e2e/task_import.spec.ts`).
+
+Wait for hydration before submitting (`page.goto(url, { waitUntil: 'networkidle' })`): a click before `use:enhance` attaches submits the form natively, and the page navigates to the stubbed JSON. To reproduce such a flake, delay `**/_app/immutable/**` with `page.route`.
+
 ## E2E Lessons from Votes Tests
 
 Recent fixes (detailed in plan.md):
