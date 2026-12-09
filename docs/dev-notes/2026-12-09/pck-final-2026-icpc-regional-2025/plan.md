@@ -24,6 +24,10 @@
 - `pnpm test:unit`（3182 件）、`pnpm format`、`pnpm lint`、`pnpm check`、`git diff --check` が通過
 - E2E: `pnpm build` と `preview --bypass-lock` で `e2e/problems_contest_table.spec.ts` の 4 件が通過
 - 未確認: ローカル DB への `pnpm db:seed` と画面での目視確認（ローカル DB は依頼なしに再 seed しないため）
+- Codex のクロスレビュー: Critical / Major はなく、25 行の id・`contest_id`・`problem_index`・title と挿入位置は独立に照合済み。Minor 3 件はメンテナーの判断で見送った
+  - ICPC / JAG の seed ブロックは古い年が先で、add-tasks skill の一般則（新しい年が先）と食い違う（skill への例外の追記は見送り）
+  - ICPC の seed テストは AOJ id と title を元データと照合しない（全年度に関わり、この issue の範囲外）
+  - E2E は見出しだけを確認する（spec は seed に依存しない作りで、問題の拾い上げは単体テストが担う）
 
 ## 注意事項（計画外）
 
