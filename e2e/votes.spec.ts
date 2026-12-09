@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
+import { expectCurrentPage, getPageButton } from './helpers/admin_pagination';
 import { loginAsAdmin, loginAsUser } from './helpers/auth';
 
 const TIMEOUT = 60 * 1000;
@@ -221,6 +222,29 @@ test.describe('grade management page (/tasks/grade)', () => {
       await expect(page.getByRole('columnheader', { name: 'グレード（ユーザ投票）' })).toBeVisible({
         timeout: TIMEOUT,
       });
+    });
+
+    test('paginates search results at 50 rows and returns to page 1 on a new search', async ({
+      page,
+    }) => {
+      await page.goto(TASKS_GRADE_URL);
+      const search = page.getByPlaceholder('問題名・問題ID・出典で検索');
+      const rows = page.locator('tbody tr');
+
+      await search.fill('abc');
+      await expect(rows).toHaveCount(50, { timeout: TIMEOUT });
+      await expectCurrentPage(page, 1);
+      const firstPageRows = await rows.allInnerTexts();
+
+      await getPageButton(page, 2).click();
+      await expectCurrentPage(page, 2);
+      await expect(rows).not.toHaveCount(0);
+      await expect(rows).not.toHaveText(firstPageRows);
+
+      // 'ab' still spans several pages, so only the reset (not clamping) brings back page 1.
+      await search.fill('ab');
+      await expect(getPageButton(page, 2)).toBeVisible();
+      await expectCurrentPage(page, 1);
     });
   });
 });

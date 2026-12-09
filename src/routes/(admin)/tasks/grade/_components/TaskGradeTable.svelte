@@ -25,6 +25,7 @@
     compareByContestIdAndTaskId,
     removeTaskIndexFromTitle,
   } from '#lib/utils/task.js';
+  import { paginate } from '#lib/utils/pagination.js';
 
   import { filterGradeTableTasks, countPendingTasks } from '../_utils/grade_table_filter';
 
@@ -50,10 +51,7 @@
     currentPage = 1;
   });
 
-  const totalPages = $derived(Math.max(1, Math.ceil(filteredTasks.length / PAGE_SIZE)));
-  const pagedTasks = $derived(
-    filteredTasks.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-  );
+  const page = $derived(paginate(filteredTasks, currentPage, PAGE_SIZE));
 </script>
 
 <h2 class="text-xl font-semibold mb-4 dark:text-white">
@@ -65,7 +63,7 @@
     <Input aria-label="Search tasks" placeholder="問題名・問題ID・出典で検索" bind:value={search} />
   </div>
 
-  {@render paginationNav()}
+  {@render paginationNav('ページ切り替え（表の上）')}
 </div>
 
 <div class="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
@@ -91,7 +89,7 @@
           </TableBodyCell>
         </TableBodyRow>
       {:else}
-        {#each pagedTasks as task (task.task_id)}
+        {#each page.rows as task (task.task_id)}
           <TableBodyRow>
             <TableBodyCell>
               <a
@@ -129,19 +127,21 @@
   </Table>
 </div>
 
-{#if totalPages > 1}
+{#if page.totalPages > 1}
   <div class="mt-4 flex justify-end">
-    {@render paginationNav()}
+    {@render paginationNav('ページ切り替え（表の下）')}
   </div>
 {/if}
 
-{#snippet paginationNav()}
-  {#if totalPages > 1}
+<!-- Distinct labels keep the two navigation landmarks distinguishable. -->
+{#snippet paginationNav(ariaLabel: string)}
+  {#if page.totalPages > 1}
     <PaginationNav
-      {currentPage}
-      {totalPages}
-      onPageChange={(page) => {
-        currentPage = page;
+      currentPage={page.currentPage}
+      totalPages={page.totalPages}
+      {ariaLabel}
+      onPageChange={(pageNumber) => {
+        currentPage = pageNumber;
       }}
       class="[&_button]:border-gray-300 [&_button]:dark:border-gray-700"
     />
