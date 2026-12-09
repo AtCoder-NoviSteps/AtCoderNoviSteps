@@ -23,6 +23,7 @@
   import { getBackgroundColorFrom } from '#lib/services/submission_status.js';
   import { TaskGrade, type TaskResult, type TaskResults } from '#lib/types/task.js';
   import { createContestTaskPairKey } from '#lib/utils/contest_task_pair.js';
+  import { paginate } from '#lib/utils/pagination.js';
   import {
     countAcceptedTasks,
     getTaskGradeLabel,
@@ -35,7 +36,7 @@
     contestTableProviderGroups,
     type ContestTableProviderGroups,
   } from '../../utils/contest-table/contest_table_provider_groups';
-  import { buildDifficultyGroups, paginateDifficultyTasks } from '../../utils/difficulty_table';
+  import { buildDifficultyGroups } from '../../utils/difficulty_table';
 
   interface Props {
     taskResults: TaskResults;
@@ -46,6 +47,7 @@
     gradeCell: Snippet<[TaskResult, TaskGrade | null]>;
   }
 
+  const PAGE_SIZE = 50;
   const contestGroups = Object.keys(contestTableProviderGroups) as ContestTableProviderGroups[];
   const contestFilterLabel = 'コンテスト種別（複数選択可）';
   const searchLabel = '問題名・問題ID・出典で検索';
@@ -120,7 +122,7 @@
 
 {#each groups as group (group.grade)}
   {@const label = group.grade === TaskGrade.PENDING ? '未確定' : getTaskGradeLabel(group.grade)}
-  {@const page = paginateDifficultyTasks(group.visibleTasks, gradePages.get(group.grade) ?? 1)}
+  {@const page = paginate(group.visibleTasks, gradePages.get(group.grade) ?? 1, PAGE_SIZE)}
   <Accordion flush multiple role="group" aria-label={'難易度 ' + label}>
     <AccordionItem
       bind:open={
