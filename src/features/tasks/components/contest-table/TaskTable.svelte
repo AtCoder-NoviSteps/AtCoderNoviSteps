@@ -39,9 +39,11 @@
     taskResults: TaskResults;
     isLoggedIn: boolean;
     gradeCell: Snippet<[TaskResult]>;
+    /** Controls rendered below the contest group buttons (e.g. grade display selector). */
+    toolbar?: Snippet;
   }
 
-  let { taskResults, isLoggedIn, gradeCell }: Props = $props();
+  let { taskResults, isLoggedIn, gradeCell, toolbar }: Props = $props();
 
   // Prepare contest table provider based on the active contest type.
   let activeContestType: ContestTableProviderGroups = $derived(activeContestTypeStore.get());
@@ -198,6 +200,12 @@
     />
   {/each}
 </div>
+
+{#if toolbar}
+  <div class="mx-4 mb-4 flex justify-end">
+    {@render toolbar()}
+  </div>
+{/if}
 
 <!-- TODO: ページネーションを実装 -->
 <!-- See: -->

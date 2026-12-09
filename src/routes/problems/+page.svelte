@@ -22,10 +22,11 @@
 <div class="container mx-auto w-5/6">
   <HeadingOne title="一覧表" />
   <ProblemListNavigation current="contest" />
-  <div class="mx-4 flex justify-end">
-    <GradeDisplaySelector />
-  </div>
   <TaskTable {taskResults} isLoggedIn={data.isLoggedIn}>
+    {#snippet toolbar()}
+      <GradeDisplaySelector />
+    {/snippet}
+
     {#snippet gradeCell(taskResult: TaskResult)}
       <VotableGrade
         {taskResult}
