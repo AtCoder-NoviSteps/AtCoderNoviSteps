@@ -1,5 +1,3 @@
-version: 2
-
 pre-commit:
   parallel: true
   jobs:
