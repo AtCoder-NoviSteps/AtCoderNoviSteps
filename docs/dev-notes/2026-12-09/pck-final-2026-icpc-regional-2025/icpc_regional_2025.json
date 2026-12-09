@@ -1,0 +1,33 @@
+{
+  "abbr": "ICPCRegional2025",
+  "largeCl": "ICPC",
+  "middleCl": "Regional",
+  "year": 2025,
+  "progress": 0,
+  "numberOfProblems": 12,
+  "numberOfSolved": 0,
+  "days": [
+    {
+      "id": 358,
+      "day": 1,
+      "title": "International Collegiate Programming Contest, Asia Regional 2025, Japan",
+      "progress": 0,
+      "numberOfProblems": 12,
+      "numberOfSolved": 0,
+      "problems": [
+        { "id": "1467", "available": 1, "doctype": 2, "name": "Tatami Renovation", "problemTimeLimit": 2, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 25, "submissions": 117, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 25.6410256410256, "score": 5.12, "userScore": 0 },
+        { "id": "1468", "available": 1, "doctype": 2, "name": "Minimizing Wildlife Damage", "problemTimeLimit": 3, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 7, "submissions": 54, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 12.962962962963, "score": 16, "userScore": 0 },
+        { "id": "1469", "available": 3, "doctype": 2, "name": "Seagull Population", "problemTimeLimit": 2, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 23, "submissions": 95, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 28.421052631579, "score": 5.56521739130435, "userScore": 0 },
+        { "id": "1470", "available": 1, "doctype": 2, "name": "Decompose and Concatenate", "problemTimeLimit": 2, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 79, "submissions": 213, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 38.4976525821596, "score": 1.62025316455696, "userScore": 0 },
+        { "id": "1471", "available": 1, "doctype": 2, "name": "Cutting Tofu", "problemTimeLimit": 2, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 58, "submissions": 225, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 31.1111111111111, "score": 2.20689655172414, "userScore": 0 },
+        { "id": "1472", "available": 4, "doctype": 2, "name": "Astral Geometry", "problemTimeLimit": 2, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 9, "submissions": 55, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 18.1818181818182, "score": 14.2222222222222, "userScore": 0 },
+        { "id": "1473", "available": 1, "doctype": 2, "name": "Charity Raffle", "problemTimeLimit": 3, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 18, "submissions": 41, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 51.219512195122, "score": 7.11111111111111, "userScore": 0 },
+        { "id": "1474", "available": 1, "doctype": 2, "name": "U-Shaped Panels", "problemTimeLimit": 2, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 48, "submissions": 114, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 42.9824561403509, "score": 2.66666666666667, "userScore": 0 },
+        { "id": "1475", "available": 1, "doctype": 2, "name": "Game of Names", "problemTimeLimit": 2, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 24, "submissions": 103, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 25.2427184466019, "score": 5.33333333333333, "userScore": 0 },
+        { "id": "1476", "available": 3, "doctype": 2, "name": "ICPC Board", "problemTimeLimit": 2, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 32, "submissions": 159, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 21.3836477987421, "score": 4, "userScore": 0 },
+        { "id": "1477", "available": 1, "doctype": 2, "name": "Membership Structure of a Secret Society", "problemTimeLimit": 2, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 3, "submissions": 118, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 4.23728813559322, "score": 16, "userScore": 0 },
+        { "id": "1478", "available": 3, "doctype": 2, "name": "Common Tangent Lines", "problemTimeLimit": 2, "problemMemoryLimit": 2097152, "maxScore": 0, "solvedUser": 14, "submissions": 33, "recommendations": 0, "isSolved": false, "bookmark": false, "recommend": false, "successRate": 54.5454545454546, "score": 9.14285714285714, "userScore": 0 }
+      ]
+    }
+  ]
+}
