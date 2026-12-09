@@ -271,6 +271,10 @@ export const aojCourses = [
 ];
 
 export const aojPck = [
+  createTestCaseForContestNameLabel('AOJ, PCK Final 2026')({
+    contestId: 'PCKFinal2026',
+    expected: 'パソコン甲子園 本選 2026',
+  }),
   createTestCaseForContestNameLabel('AOJ, PCK Prelim 2026')({
     contestId: 'PCKPrelim2026',
     expected: 'パソコン甲子園 予選 2026',

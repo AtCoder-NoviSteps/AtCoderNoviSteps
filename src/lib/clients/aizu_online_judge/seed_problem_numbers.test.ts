@@ -15,7 +15,7 @@ const readContests = (round: 'prelim' | 'final'): AOJChallengeContestAPI =>
 describe('PCK seed problem numbers', () => {
   test.each([
     ['prelim', 23, 263],
-    ['final', 23, 318],
+    ['final', 24, 331],
   ] as const)(
     'matches all %s seed indices to the official contest problem lists',
     (round, contestCount, taskCount) => {

@@ -763,6 +763,7 @@ export const aojCourses = aojCoursesData.map(({ name, contestId }) =>
 );
 
 const aojPckContestData = [
+  { name: 'AOJ, PCK Final 2026', contestId: 'PCKFinal2026' },
   { name: 'AOJ, PCK Prelim 2026', contestId: 'PCKPrelim2026' },
   { name: 'AOJ, PCK Final 2025', contestId: 'PCKFinal2025' },
   { name: 'AOJ, PCK Prelim 2004', contestId: 'PCKPrelim2004' },

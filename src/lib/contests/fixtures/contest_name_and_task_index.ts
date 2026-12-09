@@ -672,6 +672,7 @@ export const aojCourses = Object.entries(AOJ_COURSES_TEST_DATA).flatMap(([contes
  * Format: {round}{year} - {problemIndex}
  */
 const AOJ_PCK_TEST_DATA = {
+  Final2026: { contestId: 'Final2026', tasks: ['1', '13'] },
   Prelim2026: { contestId: 'Prelim2026', tasks: ['1', '3', '12'] },
   Final2025: { contestId: 'Final2025', tasks: ['1', '13'] },
   Prelim2004: {

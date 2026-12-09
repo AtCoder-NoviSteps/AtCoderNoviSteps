@@ -148,6 +148,7 @@ export const aojCourses = courses.flatMap((course) =>
 //   - Recent contests (2023+): 4xxx
 //   - Older contests: 0xxx
 const pckContests = [
+  { contestId: 'PCKFinal2026', tasks: ['4096', '4108'] },
   { contestId: 'PCKPrelim2026', tasks: ['4084', '4086', '4095'] },
   { contestId: 'PCKFinal2025', tasks: ['4071', '4083'] },
   { contestId: 'PCKPrelim2023', tasks: ['4012', '4013', '4022'] },
