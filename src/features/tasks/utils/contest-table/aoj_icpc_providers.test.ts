@@ -438,79 +438,79 @@ const regionalTasks1998: TaskResults = [
   },
 ] as TaskResults;
 
-// ICPCRegional2024: 12 problems (A–L), maximum problem count
-const regionalTasks2024: TaskResults = [
+// ICPCRegional2025: 12 problems (A–L), maximum problem count
+const regionalTasks2025: TaskResults = [
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1455',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1467',
     task_table_index: 'A',
-    title: 'Ribbon on the Christmas Present',
+    title: 'Tatami Renovation',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1456',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1468',
     task_table_index: 'B',
-    title: 'The Sparsest Number in Between',
+    title: 'Minimizing Wildlife Damage',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1457',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1469',
     task_table_index: 'C',
-    title: 'Omnes Viae Yokohamam Ducunt?',
+    title: 'Seagull Population',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1458',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1470',
     task_table_index: 'D',
-    title: 'Tree Generators',
+    title: 'Decompose and Concatenate',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1459',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1471',
     task_table_index: 'E',
-    title: 'E-Circuit Is Now on Sale!',
+    title: 'Cutting Tofu',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1460',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1472',
     task_table_index: 'F',
-    title: 'The Farthest Point',
+    title: 'Astral Geometry',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1461',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1473',
     task_table_index: 'G',
-    title: 'Beyond the Former Explorer',
+    title: 'Charity Raffle',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1462',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1474',
     task_table_index: 'H',
-    title: 'Remodeling the Dungeon 2',
+    title: 'U-Shaped Panels',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1463',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1475',
     task_table_index: 'I',
-    title: 'Greatest of the Greatest Common Divisors',
+    title: 'Game of Names',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1464',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1476',
     task_table_index: 'J',
-    title: 'Mixing Solutions',
+    title: 'ICPC Board',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1465',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1477',
     task_table_index: 'K',
-    title: 'Scheduling Two Meetings',
+    title: 'Membership Structure of a Secret Society',
   },
   {
-    contest_id: 'ICPCRegional2024',
-    task_id: '1466',
+    contest_id: 'ICPCRegional2025',
+    task_id: '1478',
     task_table_index: 'L',
-    title: 'Peculiar Protocol',
+    title: 'Common Tangent Lines',
   },
 ] as TaskResults;
 
@@ -700,26 +700,26 @@ describe('AojIcpcRegionalProvider', () => {
   });
 
   describe('year boundary behavior', () => {
-    const provider2024 = createRegionalProvider(2024);
+    const provider2025 = createRegionalProvider(2025);
 
-    test('latest year 2024 returns correct metadata (12 problems, A–L)', () => {
-      expect(provider2024.getMetadata().title).toBe('ICPC アジア地区 2024');
-      expect(provider2024.getMetadata().abbreviationName).toBe('icpcRegional2024');
+    test('latest year 2025 returns correct metadata (12 problems, A–L)', () => {
+      expect(provider2025.getMetadata().title).toBe('ICPC アジア地区 2025');
+      expect(provider2025.getMetadata().abbreviationName).toBe('icpcRegional2025');
     });
 
-    test('latest year 2024 stores raw titles (maximum problem count)', () => {
-      const table = provider2024.generateTable(regionalTasks2024);
+    test('latest year 2025 stores raw titles (maximum problem count)', () => {
+      const table = provider2025.generateTable(regionalTasks2025);
 
-      expect(table['ICPCRegional2024']['A'].title).toBe('Ribbon on the Christmas Present');
-      expect(table['ICPCRegional2024']['L'].title).toBe('Peculiar Protocol');
+      expect(table['ICPCRegional2025']['A'].title).toBe('Tatami Renovation');
+      expect(table['ICPCRegional2025']['L'].title).toBe('Common Tangent Lines');
     });
 
-    test('latest year 2024 filter isolates its own contest_id', () => {
-      const mixed = [...regionalTasks2024, ...regionalTasks1998] as TaskResults;
-      const filtered = provider2024.filter(mixed);
+    test('latest year 2025 filter isolates its own contest_id', () => {
+      const mixed = [...regionalTasks2025, ...regionalTasks1998] as TaskResults;
+      const filtered = provider2025.filter(mixed);
 
       expect(filtered).toHaveLength(12);
-      expect(filtered.every((task) => task.contest_id === 'ICPCRegional2024')).toBe(true);
+      expect(filtered.every((task) => task.contest_id === 'ICPCRegional2025')).toBe(true);
     });
   });
 });

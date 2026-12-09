@@ -879,10 +879,14 @@ const AOJ_ICPC_TEST_DATA = {
     contestId: 'Regional2024',
     tasks: ['1455', '1456'],
   },
+  Regional2025: {
+    contestId: 'Regional2025',
+    tasks: ['A', 'L'],
+  },
 };
 
 type IcpcRound = 'Prelim' | 'Regional';
-type IcpcYear = '2023' | '2024';
+type IcpcYear = '2023' | '2024' | '2025';
 type IcpcContestId = `${IcpcRound}${IcpcYear}`;
 type IcpcContestIds = IcpcContestId[];
 

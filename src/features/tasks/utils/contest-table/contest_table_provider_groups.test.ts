@@ -342,7 +342,7 @@ describe('prepareContestProviderPresets', () => {
         buttonLabel: 'ICPC アジア地区',
         ariaLabel: 'Filter ICPC Asia Regional',
       });
-      expect(providerKeys.at(0)).toBe('AOJ_ICPC::2024');
+      expect(providerKeys.at(0)).toBe('AOJ_ICPC::2025');
       expect(providerKeys.at(-1)).toBe('AOJ_ICPC::1998');
       expect(group.getSize()).toBe(ICPC_REGIONAL_LATEST_YEAR - ICPC_REGIONAL_OLDEST_YEAR + 1);
       expect(group.getProvider(ContestType.AOJ_ICPC, '2024')).toBeDefined();
