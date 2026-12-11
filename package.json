@@ -45,7 +45,7 @@
     "flowbite": "3.1.2",
     "flowbite-svelte": "1.33.1",
     "globals": "17.15.0",
-    "jsdom": "31.0.1",
+    "jsdom": "31.1.0",
     "lefthook": "2.3.2",
     "nock": "15.0.7",
     "oxfmt": "0.82.0",
