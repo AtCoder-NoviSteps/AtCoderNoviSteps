@@ -113,8 +113,9 @@
                   </a>
                 </div>
               </TableBodyCell>
-              <TableBodyCell class="text-base">{getContestNameLabel(task.contest_id)}</TableBodyCell
-              >
+              <TableBodyCell class="text-base">
+                {getContestNameLabel(task.contest_id)}
+              </TableBodyCell>
               <TableBodyCell class="text-base">{task.voteTotal}</TableBodyCell>
             </TableBodyRow>
           {/each}

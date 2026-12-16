@@ -102,8 +102,10 @@
     y={CY + OUTER_RADIUS + 14}
     text-anchor="middle"
     class="fill-gray-700 dark:fill-gray-300"
-    font-size="11">中央値</text
+    font-size="11"
   >
+    中央値
+  </text>
 {/snippet}
 
 {#snippet segmentLabel(segment: DonutSegment)}
