@@ -178,9 +178,9 @@
     simple
     class="w-44 z-50 border border-gray-200 dark:border-gray-100 py-1"
   >
-    <DropdownItem href={resolve('/votes/[slug]', { slug: taskResult.task_id })} class="rounded-md"
-      >詳細</DropdownItem
-    >
+    <DropdownItem href={resolve('/votes/[slug]', { slug: taskResult.task_id })} class="rounded-md">
+      詳細
+    </DropdownItem>
     <DropdownDivider />
     <div bind:this={gradeListContainer} class="h-44 overflow-y-auto">
       {#each nonPendingGrades as grade (grade)}
