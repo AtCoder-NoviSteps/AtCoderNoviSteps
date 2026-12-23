@@ -75,7 +75,7 @@
   "dependencies": {
     "@dnd-kit/helpers": "0.5.4",
     "@dnd-kit/svelte": "0.5.4",
-    "@lucide/svelte": "1.94.0",
+    "@lucide/svelte": "1.95.0",
     "@prisma/client": "5.22.0",
     "debug": "4.4.3",
     "p-queue": "10.0.0",
