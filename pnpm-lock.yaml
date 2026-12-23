@@ -261,8 +261,8 @@ importers:
         specifier: 8.76.0
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
       '@vercel/vc-native':
-        specifier: 69.7.0
-        version: 69.7.0
+        specifier: 69.8.0
+        version: 69.8.0
       '@vitest/coverage-v8':
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
@@ -1525,52 +1525,52 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@vercel/vc-native-darwin-arm64@69.7.0':
-    resolution: {integrity: sha512-iEn5sWP3LRPXZMs5Ejemydpm4GbUEaDGrj3ZD4kge6PfFdhMTciO/f6zwIOLgl092pZMs4hiSuYusS+0U500Ww==}
+  '@vercel/vc-native-darwin-arm64@69.8.0':
+    resolution: {integrity: sha512-bYKG7pqY34G3hChoIhrdE9rYc5kwFQACSGCMEuDqE4+1vlzOjUSV4q//y82pYDsnZdHs0IRoE2hquqKC0p7hZw==}
     cpu: [arm64]
     os: [darwin]
 
-  '@vercel/vc-native-darwin-x64@69.7.0':
-    resolution: {integrity: sha512-pNYlzSfUmoQkbGXUkfvf6nqTjVCoS/y2qPmr0ZlHFpDCkHh3wpg6HbcPuOeL/pUooPIu2u23/dEr9fEFbqUqew==}
+  '@vercel/vc-native-darwin-x64@69.8.0':
+    resolution: {integrity: sha512-EKUQ4h6JQA8kB0HFXOW6V0DsBWLghSX6/2MR3CCT1/Y83wcXEHX5MKfQ5Q4ZYJ87LVl1M1XIKDb2x1J/6FGfzQ==}
     cpu: [x64]
     os: [darwin]
 
-  '@vercel/vc-native-linux-arm64-musl@69.7.0':
-    resolution: {integrity: sha512-N6UkuzVoslugEy8MNeDTt4k/gQ/k7djlVHa7OF29tGZAE4RqV2lRWM8181SMmWHYLbSLTtgQP8tKyDBGNHw2Nw==}
+  '@vercel/vc-native-linux-arm64-musl@69.8.0':
+    resolution: {integrity: sha512-kUKu5Z4rnn+3LPdutWkxfn7CnTZdBwkpt36bGC8iMmTM8YYZVt2b2LZOA0P+lJCaYd81r2BsE+x9HV7NsF+tUg==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@vercel/vc-native-linux-arm64@69.7.0':
-    resolution: {integrity: sha512-NMQ8eSGxbdwvbxhmV7cvoHssG7Tgt18uSSMEHlmodwRR9nmM+QZoM5jOZjuW0/uCfeIFDOTZ90YEn52MIqdGmw==}
+  '@vercel/vc-native-linux-arm64@69.8.0':
+    resolution: {integrity: sha512-EqJA7j3Z5GFid/76yeENVhOuq+CtGYzcB7tS98rFzjrbdMflgi7JmAYo+eKnIQNJyAqi+cKX4gAl5u5KzPV6gg==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@vercel/vc-native-linux-x64-musl@69.7.0':
-    resolution: {integrity: sha512-3k5Hm3eQQmgRY+lS8A5ffihG5kmvlJOAb+ShHRdEMqkZYcqEyOWBVB89iwNLnMTaC9dly+fOiiLteFBhBELUnA==}
+  '@vercel/vc-native-linux-x64-musl@69.8.0':
+    resolution: {integrity: sha512-wgEJYunbJ01B0WmHRibFcqt6L5VPohv9MjDkL/kckoip80HARoE4+pJlPF2rGHSmiMFWTVhffDUd1/UDakZKPw==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@vercel/vc-native-linux-x64@69.7.0':
-    resolution: {integrity: sha512-IH7TcD3sary2JBTv/7Ya8gcFD3cEW5nm4IUvmBxWZDwL4Xa4KNMITtdwB9pFZqgIslW26fRmtrydxEpn19ZcDw==}
+  '@vercel/vc-native-linux-x64@69.8.0':
+    resolution: {integrity: sha512-/mwJvLKdAEqIlTTJDTK8TcKzaboNTwg6xeVu1RFxJ71uy+EQjieEGopaljvYAeurRqgq3RW8Kus88CsooXLOOA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@vercel/vc-native-win32-arm64@69.7.0':
-    resolution: {integrity: sha512-IHxhfNeGVF2O3R4cPG+eXN/GAzfnqAbyeK6Ef+aF35z4RmbQUEppae1/wHmDvADOzGSqLdkXkgelgnuI8jpXCw==}
+  '@vercel/vc-native-win32-arm64@69.8.0':
+    resolution: {integrity: sha512-P2BOpCNNkR9rHQ8p8mwImaIvxxLJnBM5srYuTo6+kvV91T4AOtnGKN47JB3B/CKpcCVi+h9nifm9l9yh30zS1g==}
     cpu: [arm64]
     os: [win32]
 
-  '@vercel/vc-native-win32-x64@69.7.0':
-    resolution: {integrity: sha512-Dlp8ThE+10Scnk7zfBxBNGvPaLmN+W1AsqYlklaFm84aRYbRsbtB3neABj5ncvw1r6foFSpMvthcRCeBkY2+7Q==}
+  '@vercel/vc-native-win32-x64@69.8.0':
+    resolution: {integrity: sha512-Hr+ubvvlWySs1k0gBylgO6O4TOPxJbMOPq0buaUq9FUSHBHO8OAWpXC+zA4daiAByZO08RvwC84MsSOrnuf7Vw==}
     cpu: [x64]
     os: [win32]
 
-  '@vercel/vc-native@69.7.0':
-    resolution: {integrity: sha512-9PLoQ5tlG70vPTYRffcpPiDzzcmg82Yhy2wh3LF0sMWd9+g62MVsBnAUFCa0KTIyuEl41iGQrQOr6g7wd89MLA==}
+  '@vercel/vc-native@69.8.0':
+    resolution: {integrity: sha512-Kq1m5m8rvCbknLMLz3SElpNH6pBpkfaR0h2LBvVujlz0IXWmI94G6gzG9W7CGUXEVhTCHv6vdyXYDn4Cy4c9kQ==}
     hasBin: true
 
   '@vinejs/compiler@4.2.0':
@@ -3976,40 +3976,40 @@ snapshots:
       - rollup
       - supports-color
 
-  '@vercel/vc-native-darwin-arm64@69.7.0':
+  '@vercel/vc-native-darwin-arm64@69.8.0':
     optional: true
 
-  '@vercel/vc-native-darwin-x64@69.7.0':
+  '@vercel/vc-native-darwin-x64@69.8.0':
     optional: true
 
-  '@vercel/vc-native-linux-arm64-musl@69.7.0':
+  '@vercel/vc-native-linux-arm64-musl@69.8.0':
     optional: true
 
-  '@vercel/vc-native-linux-arm64@69.7.0':
+  '@vercel/vc-native-linux-arm64@69.8.0':
     optional: true
 
-  '@vercel/vc-native-linux-x64-musl@69.7.0':
+  '@vercel/vc-native-linux-x64-musl@69.8.0':
     optional: true
 
-  '@vercel/vc-native-linux-x64@69.7.0':
+  '@vercel/vc-native-linux-x64@69.8.0':
     optional: true
 
-  '@vercel/vc-native-win32-arm64@69.7.0':
+  '@vercel/vc-native-win32-arm64@69.8.0':
     optional: true
 
-  '@vercel/vc-native-win32-x64@69.7.0':
+  '@vercel/vc-native-win32-x64@69.8.0':
     optional: true
 
-  '@vercel/vc-native@69.7.0':
+  '@vercel/vc-native@69.8.0':
     optionalDependencies:
-      '@vercel/vc-native-darwin-arm64': 69.7.0
-      '@vercel/vc-native-darwin-x64': 69.7.0
-      '@vercel/vc-native-linux-arm64': 69.7.0
-      '@vercel/vc-native-linux-arm64-musl': 69.7.0
-      '@vercel/vc-native-linux-x64': 69.7.0
-      '@vercel/vc-native-linux-x64-musl': 69.7.0
-      '@vercel/vc-native-win32-arm64': 69.7.0
-      '@vercel/vc-native-win32-x64': 69.7.0
+      '@vercel/vc-native-darwin-arm64': 69.8.0
+      '@vercel/vc-native-darwin-x64': 69.8.0
+      '@vercel/vc-native-linux-arm64': 69.8.0
+      '@vercel/vc-native-linux-arm64-musl': 69.8.0
+      '@vercel/vc-native-linux-x64': 69.8.0
+      '@vercel/vc-native-linux-x64-musl': 69.8.0
+      '@vercel/vc-native-win32-arm64': 69.8.0
+      '@vercel/vc-native-win32-x64': 69.8.0
 
   '@vinejs/compiler@4.2.0':
     optional: true
