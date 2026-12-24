@@ -200,8 +200,8 @@ importers:
         specifier: 0.5.4
         version: 0.5.4(svelte@5.61.1(@typescript-eslint/types@8.77.0))
       '@lucide/svelte':
-        specifier: 1.95.0
-        version: 1.95.0(svelte@5.61.1(@typescript-eslint/types@8.77.0))
+        specifier: 1.96.0
+        version: 1.96.0(svelte@5.61.1(@typescript-eslint/types@8.77.0))
       '@prisma/client':
         specifier: 5.22.0
         version: 5.22.0(prisma@5.22.0)
@@ -675,8 +675,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lucide/svelte@1.95.0':
-    resolution: {integrity: sha512-vBgvozB9QaQUT/WPqj6p5A5DpJvALLXtgvHrTHo4GeotnpCIBwZNwAJw702m6Xj7CW7vAr8o9IFdS4o6crJknA==}
+  '@lucide/svelte@1.96.0':
+    resolution: {integrity: sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA==}
     peerDependencies:
       svelte: ^5
 
@@ -3282,7 +3282,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lucide/svelte@1.95.0(svelte@5.61.1(@typescript-eslint/types@8.77.0))':
+  '@lucide/svelte@1.96.0(svelte@5.61.1(@typescript-eslint/types@8.77.0))':
     dependencies:
       svelte: 5.61.1(@typescript-eslint/types@8.77.0)
 
