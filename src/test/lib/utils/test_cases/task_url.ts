@@ -216,6 +216,7 @@ const icpcContests = [
   { contestId: 'ICPCRegional2023', tasks: ['1444', '1445'] },
   { contestId: 'ICPCRegional2024', tasks: ['1455', '1456'] },
   { contestId: 'ICPCRegional2025', tasks: ['1467', '1478'] },
+  { contestId: 'ICPCRegional2026', tasks: ['1479', '1491'] },
 ];
 
 export const aojIcpc = icpcContests.flatMap((icpc) =>

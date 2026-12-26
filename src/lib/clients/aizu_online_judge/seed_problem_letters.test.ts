@@ -112,14 +112,14 @@ describe('problem_index of AOJ ICPC / JAG tasks in prisma/tasks.ts', () => {
   const indicesByContest = groupProblemIndicesByContest();
 
   // Guards against the filter silently matching fewer tasks.
-  test('covers 152 contests and 1367 tasks', () => {
+  test('covers 153 contests and 1380 tasks', () => {
     const taskCount = [...indicesByContest.values()].reduce(
       (sum, indices) => sum + indices.size,
       0,
     );
 
-    expect(indicesByContest.size).toBe(152);
-    expect(taskCount).toBe(1367);
+    expect(indicesByContest.size).toBe(153);
+    expect(taskCount).toBe(1380);
   });
 
   test.each(
