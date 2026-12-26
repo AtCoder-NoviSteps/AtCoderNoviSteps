@@ -329,6 +329,10 @@ export const aojJag = [
 ];
 
 export const aojIcpc = [
+  createTestCaseForContestNameLabel('ICPC Regional 2026')({
+    contestId: 'ICPCRegional2026',
+    expected: 'ICPC アジア地区 2026',
+  }),
   createTestCaseForContestNameLabel('ICPC Regional 2025')({
     contestId: 'ICPCRegional2025',
     expected: 'ICPC アジア地区 2025',

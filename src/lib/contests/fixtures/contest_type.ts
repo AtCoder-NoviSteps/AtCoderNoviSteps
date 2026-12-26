@@ -845,6 +845,7 @@ const aojIcpcContestData = [
   { name: 'AOJ, ICPC Regional 2023', contestId: 'ICPCRegional2023' },
   { name: 'AOJ, ICPC Regional 2024', contestId: 'ICPCRegional2024' },
   { name: 'AOJ, ICPC Regional 2025', contestId: 'ICPCRegional2025' },
+  { name: 'AOJ, ICPC Regional 2026', contestId: 'ICPCRegional2026' },
 ];
 
 export const aojIcpc = aojIcpcContestData.map(({ name, contestId }) =>

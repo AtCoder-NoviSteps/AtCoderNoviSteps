@@ -438,79 +438,85 @@ const regionalTasks1998: TaskResults = [
   },
 ] as TaskResults;
 
-// ICPCRegional2025: 12 problems (A–L), maximum problem count
-const regionalTasks2025: TaskResults = [
+// ICPCRegional2026: 13 problems (A–M), maximum problem count
+const regionalTasks2026: TaskResults = [
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1467',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1479',
     task_table_index: 'A',
-    title: 'Tatami Renovation',
+    title: 'Climbing Logistics',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1468',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1480',
     task_table_index: 'B',
-    title: 'Minimizing Wildlife Damage',
+    title: 'Rainbow Items',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1469',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1481',
     task_table_index: 'C',
-    title: 'Seagull Population',
+    title: 'Need Breaks',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1470',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1482',
     task_table_index: 'D',
-    title: 'Decompose and Concatenate',
+    title: 'Order by Exclusive OR',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1471',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1483',
     task_table_index: 'E',
-    title: 'Cutting Tofu',
+    title: '01/10 Matching',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1472',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1484',
     task_table_index: 'F',
-    title: 'Astral Geometry',
+    title: 'Median of Projections',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1473',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1485',
     task_table_index: 'G',
-    title: 'Charity Raffle',
+    title: 'Sightseeing',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1474',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1486',
     task_table_index: 'H',
-    title: 'U-Shaped Panels',
+    title: 'Wrestling Japan Open',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1475',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1487',
     task_table_index: 'I',
-    title: 'Game of Names',
+    title: 'Round-Robin Tournament with Handicaps',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1476',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1488',
     task_table_index: 'J',
-    title: 'ICPC Board',
+    title: 'Wiping Out Monsters',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1477',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1489',
     task_table_index: 'K',
-    title: 'Membership Structure of a Secret Society',
+    title: 'Lexmax of Lexmin',
   },
   {
-    contest_id: 'ICPCRegional2025',
-    task_id: '1478',
+    contest_id: 'ICPCRegional2026',
+    task_id: '1490',
     task_table_index: 'L',
-    title: 'Common Tangent Lines',
+    title: 'Repeating Decimals',
+  },
+  {
+    contest_id: 'ICPCRegional2026',
+    task_id: '1491',
+    task_table_index: 'M',
+    title: 'Is One Round Trip Enough?',
   },
 ] as TaskResults;
 
@@ -700,26 +706,26 @@ describe('AojIcpcRegionalProvider', () => {
   });
 
   describe('year boundary behavior', () => {
-    const provider2025 = createRegionalProvider(2025);
+    const provider2026 = createRegionalProvider(2026);
 
-    test('latest year 2025 returns correct metadata (12 problems, A–L)', () => {
-      expect(provider2025.getMetadata().title).toBe('ICPC アジア地区 2025');
-      expect(provider2025.getMetadata().abbreviationName).toBe('icpcRegional2025');
+    test('latest year 2026 returns correct metadata (13 problems, A–M)', () => {
+      expect(provider2026.getMetadata().title).toBe('ICPC アジア地区 2026');
+      expect(provider2026.getMetadata().abbreviationName).toBe('icpcRegional2026');
     });
 
-    test('latest year 2025 stores raw titles (maximum problem count)', () => {
-      const table = provider2025.generateTable(regionalTasks2025);
+    test('latest year 2026 stores raw titles (maximum problem count)', () => {
+      const table = provider2026.generateTable(regionalTasks2026);
 
-      expect(table['ICPCRegional2025']['A'].title).toBe('Tatami Renovation');
-      expect(table['ICPCRegional2025']['L'].title).toBe('Common Tangent Lines');
+      expect(table['ICPCRegional2026']['A'].title).toBe('Climbing Logistics');
+      expect(table['ICPCRegional2026']['M'].title).toBe('Is One Round Trip Enough?');
     });
 
-    test('latest year 2025 filter isolates its own contest_id', () => {
-      const mixed = [...regionalTasks2025, ...regionalTasks1998] as TaskResults;
-      const filtered = provider2025.filter(mixed);
+    test('latest year 2026 filter isolates its own contest_id', () => {
+      const mixed = [...regionalTasks2026, ...regionalTasks1998] as TaskResults;
+      const filtered = provider2026.filter(mixed);
 
-      expect(filtered).toHaveLength(12);
-      expect(filtered.every((task) => task.contest_id === 'ICPCRegional2025')).toBe(true);
+      expect(filtered).toHaveLength(13);
+      expect(filtered.every((task) => task.contest_id === 'ICPCRegional2026')).toBe(true);
     });
   });
 });
