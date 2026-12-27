@@ -186,7 +186,7 @@ overrides:
   minimatch@>=10.0.0 <10.2.3: 10.2.6
   effect@>=3.0.0 <3.20.0: 3.22.6
   defu@<6.1.5: 6.1.7
-  deepmerge-ts@<8.0.0: 8.0.3
+  deepmerge-ts@<8.0.0: 9.0.0
   postcss@>=8.0.0 <8.5.10: 8.5.35
 
 importers:
@@ -1794,8 +1794,8 @@ packages:
   deep-is@0.1.4:
     resolution: {integrity: sha512-oIPzksmTg4/MriiaYGO+okXDT7ztn/w3Eptv/+gSIdMdKsJo0u4CfYNFJPy+4SKMuCqGw2wxnA+URMg3t8a/bQ==}
 
-  deepmerge-ts@8.0.3:
-    resolution: {integrity: sha512-akKjGyLp+T+3Qri8/wwvjtQl6AeQFd2Md9+N0l3Qn0Mf1YjM4GtruoE8ZuF8/KEH1dQJN905XhEFTDd9yAuF/Q==}
+  deepmerge-ts@9.0.0:
+    resolution: {integrity: sha512-7BQ3Z4lRn/RnUaMYFEr8o8kwpebOwNM/LApISRI8KQSlQ+ofj7oUh0jp4gYOC1sLI/Oy3b9vgAoJ4CeabWtpWQ==}
     engines: {node: '>=16.9.0'}
 
   deepmerge@4.3.1:
@@ -3499,7 +3499,7 @@ snapshots:
   '@prisma/config@6.19.3':
     dependencies:
       c12: 3.1.0
-      deepmerge-ts: 8.0.3
+      deepmerge-ts: 9.0.0
       effect: 3.21.0
       empathic: 2.0.0
     transitivePeerDependencies:
@@ -4234,7 +4234,7 @@ snapshots:
 
   deep-is@0.1.4: {}
 
-  deepmerge-ts@8.0.3: {}
+  deepmerge-ts@9.0.0: {}
 
   deepmerge@4.3.1: {}
 
