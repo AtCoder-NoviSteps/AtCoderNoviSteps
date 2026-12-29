@@ -61,7 +61,7 @@
     "sveltekit-superforms": "3.1.0",
     "tailwindcss": "4.3.5",
     "tslib": "2.9.1",
-    "tsx": "4.23.16",
+    "tsx": "4.23.18",
     "typescript": "6.0.3",
     "vite": "8.4.6",
     "vitest": "5.1.2",
