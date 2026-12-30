@@ -23,4 +23,5 @@ Before you choose 2 or 3, read the advisory's trigger conditions and check wheth
 - Make the upper bound equal to the pin: `'pkg@>=1.0.0 <1.1.21': '1.1.21'`. If they differ (`<1.1.13': '1.1.18'`), the pin can become vulnerable later, and the selector will never match it again.
 - Overrides ignore the parent's declared range. Pick the lowest fixed version that the parent accepts, not the latest one.
 - When you cross a major on purpose, check the API the parent actually uses, and add a comment that says when to remove the override.
+- Renovate does not update overrides (`renovate.json` disables `pnpm-workspace.overrides`), because it raises only the pin and leaves the selector behind. Update them by hand.
 - When you review alerts, also check that each existing override still matches a package and that its pin is not vulnerable.

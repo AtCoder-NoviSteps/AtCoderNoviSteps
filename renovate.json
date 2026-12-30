@@ -9,6 +9,11 @@
     {
       "matchPackageNames": ["prisma", "@prisma/client", "tsx", "vercel", "@vercel/*"],
       "minimumReleaseAge": "0 days"
+    },
+    {
+      "description": "Renovate raises only the pin, not the selector, so an override can silently stop matching; update them by hand",
+      "matchDepTypes": ["pnpm-workspace.overrides"],
+      "enabled": false
     }
   ]
 }
