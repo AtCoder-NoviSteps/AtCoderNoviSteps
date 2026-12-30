@@ -44,10 +44,11 @@ audit:
 overrides:
   # high
   'tar@>=7.0.0 <7.5.8': '7.5.24'
-  'minimatch@>=10.0.0 <10.2.3': '10.2.6'
   'effect@>=3.0.0 <3.22.1': '3.22.1'
   'defu@<6.1.5': '6.1.7'
   # Crosses a major on purpose: @prisma/config 6.x pins 7.1.5; remove with @quramy/prisma-fabbrica
   'deepmerge-ts@<8.0.0': '8.0.3'
   # moderate
   'postcss@>=8.0.0 <8.5.10': '8.5.35'
+  # nft >=1.11.13 traces Prisma's /etc/os-release, which moves every function file; remove once the build output stays the same without it
+  '@sveltejs/adapter-vercel>@vercel/nft': '1.11.12'
