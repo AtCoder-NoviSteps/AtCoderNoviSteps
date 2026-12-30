@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy, untrack } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
   import { run } from 'svelte/legacy';
 
   import { superForm } from 'sveltekit-superforms';
@@ -62,7 +63,7 @@
 <ContainerWrapper>
   <HeadingOne title="アカウント移行" />
 
-  <form method="POST" class="flex flex-col gap-4" use:enhance>
+  <form method="POST" class="flex flex-col gap-4" {@attach fromAction(enhance)}>
     <div class="dark:text-gray-300">
       新しく作成された空のアカウントに、旧アカウントの回答データをコピーできます。
     </div>

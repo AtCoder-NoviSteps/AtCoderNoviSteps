@@ -74,7 +74,7 @@
     title="{getContestNameLabel(selectedTaskResult.contest_id)} - {selectedTaskResult.title}"
     outsideclose={true}
   >
-    <form method="POST" action="?/update" use:enhance={handleSubmit}>
+    <form method="POST" action="?/update" {@attach enhance(handleSubmit)}>
       <!-- 問題名-->
       <InputFieldWrapper
         inputFieldType="hidden"

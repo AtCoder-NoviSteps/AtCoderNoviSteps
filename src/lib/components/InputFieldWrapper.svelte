@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { type HTMLInputTypeAttribute } from 'svelte/elements';
+  import type { HTMLInputTypeAttribute } from 'svelte/elements';
 
   import { Label, Input } from 'flowbite-svelte';
 

@@ -68,7 +68,11 @@
           {/each}
         </TableBodyCell>
         <TableBodyCell>
-          <form method="POST" action="?/create" use:enhance={makeImportHandler(importContest.id)}>
+          <form
+            method="POST"
+            action="?/create"
+            {@attach enhance(makeImportHandler(importContest.id))}
+          >
             <input type="hidden" name="contest_id" value={importContest.id} />
             <input type="hidden" name="source" value={source} />
             <input type="hidden" name="tasks" value={JSON.stringify(importContest.tasks)} />

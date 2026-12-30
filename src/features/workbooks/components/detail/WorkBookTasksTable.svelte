@@ -213,11 +213,13 @@
             <!-- https://svelte.dev/docs/svelte/v5-migration-guide#Other-breaking-changes-contenteditable-behavior-change -->
             <td
               contenteditable="true"
-              class="xs:text-lg hidden sm:table-cell text-gray-700 dark:text-gray-300 truncate"
+              class={[
+                'xs:text-lg hidden sm:table-cell text-gray-700 dark:text-gray-300 truncate',
+                !task.comment && 'placeholder',
+              ]}
               oninput={(event) => updateComment(index, event)}
               onfocus={handleFocus}
               onblur={handleBlur}
-              class:placeholder={!task.comment}
             >
               <span>
                 {task.comment || placeholderForComment}

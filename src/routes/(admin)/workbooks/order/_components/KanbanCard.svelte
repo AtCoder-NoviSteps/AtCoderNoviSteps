@@ -32,18 +32,15 @@
       return group;
     },
   });
-
-  function attachSortable(node: HTMLElement): { destroy: () => void } {
-    const cleanup = sortable.attach(node);
-    return { destroy: cleanup };
-  }
 </script>
 
 <div
-  use:attachSortable
+  {@attach sortable.attach}
   data-placement-id={placementId}
-  class="bg-white dark:bg-gray-700 shadow-sm border border-gray-200 dark:border-gray-600 rounded-lg p-3 cursor-grab hover:border-primary-400 touch-none select-none"
-  class:opacity-50={sortable.isDragging}
+  class={[
+    'bg-white dark:bg-gray-700 shadow-sm border border-gray-200 dark:border-gray-600 rounded-lg p-3 cursor-grab hover:border-primary-400 touch-none select-none',
+    sortable.isDragging && 'opacity-50',
+  ]}
 >
   <PublicationStatusLabel {isPublished} />
 

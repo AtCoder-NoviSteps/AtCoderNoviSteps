@@ -29,7 +29,7 @@
 
 <div class="flex flex-wrap gap-2">
   {#each options as option (option.value)}
-    {@const isSelected = selected.includes(option.value)}
+    {const isSelected = $derived(selected.includes(option.value))}
 
     <button
       type="button"

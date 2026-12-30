@@ -106,8 +106,10 @@
 </div>
 
 {#each groups as group (group.grade)}
-  {@const label = group.grade === TaskGrade.PENDING ? '未確定' : getTaskGradeLabel(group.grade)}
-  {@const page = paginate(group.visibleTasks, gradePages.get(group.grade) ?? 1, PAGE_SIZE)}
+  {const label = $derived(
+    group.grade === TaskGrade.PENDING ? '未確定' : getTaskGradeLabel(group.grade),
+  )}
+  {const page = $derived(paginate(group.visibleTasks, gradePages.get(group.grade) ?? 1, PAGE_SIZE))}
   <Accordion flush multiple role="group" aria-label={'難易度 ' + label}>
     <AccordionItem
       bind:open={

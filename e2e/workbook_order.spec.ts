@@ -121,6 +121,55 @@ test.describe('workbook order page', () => {
     }
   });
 
+  test('dragging a card to another column saves the new category', async ({ page }) => {
+    const savedBodies: { updates: { id: number; solutionCategory: string }[] }[] = [];
+
+    // Stubbed so the drag leaves the local DB unchanged
+    await page.route(
+      (url) => url.pathname === ORDER_URL,
+      async (route) => {
+        if (route.request().method() !== 'POST') {
+          await route.fallback();
+          return;
+        }
+
+        savedBodies.push(route.request().postDataJSON());
+        await route.fulfill({ json: { success: true } });
+      },
+    );
+    // Dragging works only after hydration
+    await page.goto(
+      `${ORDER_URL}?tab=solution&categories=${SolutionCategory.PENDING},${SolutionCategory.GRAPH}`,
+      { waitUntil: 'networkidle' },
+    );
+
+    const pendingColumn = page.getByTestId(`column-${SolutionCategory.PENDING}`);
+    // Fails instead of skipping, so a card that stops rendering is reported
+    await expect(pendingColumn.locator('[data-placement-id]')).not.toHaveCount(0);
+
+    const [pendingCard] = await getCardsInColumn(page, SolutionCategory.PENDING);
+    const cardSelector = `[data-placement-id="${pendingCard.placementId}"]`;
+    const graphColumn = page.getByTestId(`column-${SolutionCategory.GRAPH}`);
+
+    // Grab the top edge: the link in the middle of the card starts a native link drag instead
+    await pendingColumn.locator(cardSelector).hover({ position: { x: 100, y: 6 } });
+    await page.mouse.down();
+    // dnd-kit starts a drag only after several pointer moves, which hover() alone does not send
+    await graphColumn.hover({ force: true, steps: 20 });
+    // During the drag dnd-kit adds a placeholder with the same id, so do not expect one element
+    await expect(graphColumn.locator(cardSelector)).not.toHaveCount(0);
+    await page.mouse.up();
+
+    await expect.poll(() => savedBodies.length).toBe(1);
+    expect(savedBodies[0].updates).toContainEqual(
+      expect.objectContaining({
+        id: pendingCard.placementId,
+        solutionCategory: SolutionCategory.GRAPH,
+      }),
+    );
+    await expect(graphColumn.locator(cardSelector)).toHaveCount(1);
+  });
+
   test('reordering in curriculum tab persists after reload', async ({ page }) => {
     await page.goto(`${ORDER_URL}?tab=curriculum&grades=${TaskGrade.Q10},${TaskGrade.Q9}`);
     await expect(page.getByRole('heading', { name: '10Q' })).toBeVisible({ timeout: TIMEOUT });

@@ -28,7 +28,7 @@
     {/if}
 
     {#if canDelete(userId, workbook.authorId)}
-      <form method="POST" action="?/delete&slug={workbook.id}" use:enhance>
+      <form method="POST" action="?/delete&slug={workbook.id}" {@attach enhance()}>
         <button>削除</button>
       </form>
     {/if}

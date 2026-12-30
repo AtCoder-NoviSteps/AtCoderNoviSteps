@@ -109,10 +109,12 @@
 {/snippet}
 
 {#snippet segmentLabel(segment: DonutSegment)}
-  {@const labelPoint = calcPointOnCircle({ x: CX, y: CY }, RING_MID_RADIUS, segment.midAngle)}
-  {@const labelX = labelPoint.x}
-  {@const labelY = labelPoint.y}
-  {@const label = segment.grade === votedGrade ? `✅ ${segment.label}` : segment.label}
+  {const labelPoint = $derived(
+    calcPointOnCircle({ x: CX, y: CY }, RING_MID_RADIUS, segment.midAngle),
+  )}
+  {const labelX = $derived(labelPoint.x)}
+  {const labelY = $derived(labelPoint.y)}
+  {const label = $derived(segment.grade === votedGrade ? `✅ ${segment.label}` : segment.label)}
 
   {#if segment.percentage >= 10}
     <text

@@ -232,7 +232,7 @@
     method="POST"
     action="?/update"
     style="display:none;"
-    use:enhance={handleSubmit(submissionStatus)}
+    {@attach enhance(handleSubmit(submissionStatus))}
   >
     <!-- Task id -->
     <InputFieldWrapper

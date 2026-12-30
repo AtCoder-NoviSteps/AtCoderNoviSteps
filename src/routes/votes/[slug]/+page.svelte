@@ -137,7 +137,7 @@
 </div>
 
 {#snippet voteForm()}
-  <form method="POST" action="?/voteAbsoluteGrade" use:enhance>
+  <form method="POST" action="?/voteAbsoluteGrade" {@attach enhance()}>
     <input type="hidden" name="taskId" value={data.task.task_id} />
     <div class="flex flex-col gap-2">
       {#each [qGrades, dGrades] as row, i (i)}

@@ -142,7 +142,7 @@
 <Modal bind:open={isOpenModalForLogout} size="xs" outsideclose={true}>
   <p class="font-medium text-lg text-center">ログアウトしますか?</p>
 
-  <form method="post" action="../../logout?/logout" use:enhance onsubmit={closeLogoutModal}>
+  <form method="post" action="../../logout?/logout" {@attach enhance()} onsubmit={closeLogoutModal}>
     <input type="hidden" name="logout" value="Log out" />
 
     <div class="flex flex-wrap justify-center items-center gap-4">
