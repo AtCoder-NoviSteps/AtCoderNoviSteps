@@ -28,7 +28,6 @@ export type TasksForImport = TaskForImport[];
 // Guarantee that the implementation corresponds to the original type.
 //
 // 11Q(最も簡単)〜6D(最難関)。
-// 注: 基準は非公開。
 export const TaskGrade: { [key in TaskGradeOrigin]: key } = {
   PENDING: 'PENDING', // 未確定
   Q11: 'Q11', // 11Qのように表記したいが、数字を最初の文字として利用できないため
