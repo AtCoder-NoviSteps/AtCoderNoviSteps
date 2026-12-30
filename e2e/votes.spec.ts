@@ -104,6 +104,8 @@ test.describe('vote detail page (/votes/[slug])', () => {
 
       test('icon opens its tooltip on keyboard focus after voting', async ({ page }) => {
         await page.goto(`/votes/${UNCONFIRMED_TASK_ID}`);
+        // A leftover vote would show the icon even if this vote failed.
+        await expect(page.getByText('投票後に集計結果を確認できます')).toBeVisible();
         await page.getByRole('button', { name: '3D', exact: true }).click();
 
         const icon = page.getByRole('img', { name: '暫定グレード' });
