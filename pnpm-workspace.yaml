@@ -51,4 +51,4 @@ overrides:
   # moderate
   'postcss@>=8.0.0 <8.5.10': '8.5.35'
   # nft >=1.11.13 traces Prisma's /etc/os-release, which moves every function file; remove once the build output stays the same without it
-  '@sveltejs/adapter-vercel>@vercel/nft': '1.11.12'
+  '@sveltejs/adapter-vercel>@vercel/nft': '1.11.23'
