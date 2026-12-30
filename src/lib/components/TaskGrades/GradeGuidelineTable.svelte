@@ -16,10 +16,10 @@
 
 <div class="text-gray-800 dark:text-gray-300">
   <div>
-    AtCoder Beginners Contest（通称、ABC）の配点・問題 IDと、対応するグレードの目安を示しています。
+    AtCoder Beginner Contest（通称、ABC）の配点・問題 IDと、対応するグレードの目安を示しています。
   </div>
   <div>
-    また、各グレードの基準に関しては、
+    詳しい基準は、
     <ExternalLinkWrapper url={TASK_GRADE_CRITERIA_SHEET_URL} description="こちら" />
     をご覧ください。
   </div>

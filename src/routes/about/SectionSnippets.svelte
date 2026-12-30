@@ -97,7 +97,6 @@
   <!-- Grade -->
   <Heading tag="h3" class="text-md ml-6">グレード (難易度)</Heading>
   <!-- FIXME: もう少しビジュアルを整えましょう -->
-  <!-- 注: 難易度の基準は非公開 -->
   <List tag="ul" class="text-gray-800 dark:text-gray-300 ml-12 space-y-1">
     <Li>(易しい) 11Q、10Q、9Q、8Q、7Q、6Q、5Q、4Q、3Q、2Q、1Q、1D、2D、3D、4D、5D、6D (難しい)</Li>
     <Li>注: 公開後に予告なく修正される場合があります。</Li>
