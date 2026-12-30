@@ -8,6 +8,7 @@ export const OK = 200;
 export const FOUND = 302;
 export const SEE_OTHER = 303;
 export const TEMPORARY_REDIRECT = 307;
+export const PERMANENT_REDIRECT = 308;
 
 // Client error responses
 export const BAD_REQUEST = 400;

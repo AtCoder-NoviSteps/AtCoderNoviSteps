@@ -18,6 +18,7 @@
   import { Heading, Li, List } from 'flowbite-svelte';
 
   import ExternalLinkWrapper from '#lib/components/ExternalLinkWrapper.svelte';
+  import GradeGuidelineTable from '#lib/components/TaskGrades/GradeGuidelineTable.svelte';
 
   import { features, members } from '#lib/constants/product-info.js';
 </script>
@@ -101,6 +102,12 @@
     <Li>(易しい) 11Q、10Q、9Q、8Q、7Q、6Q、5Q、4Q、3Q、2Q、1Q、1D、2D、3D、4D、5D、6D (難しい)</Li>
     <Li>注: 公開後に予告なく修正される場合があります。</Li>
   </List>
+
+  <!-- Grade criteria -->
+  <Heading tag="h3" id="grade-criteria" class="text-md ml-6 mt-3">グレード基準</Heading>
+  <div class="ml-6 mt-1">
+    <GradeGuidelineTable />
+  </div>
 
   <!-- Submission status -->
   <Heading tag="h3" class="text-md ml-6 mt-3">回答状況の例</Heading>

@@ -11,7 +11,6 @@ vi.mock('$app/state', () => ({ page }));
 test.each([
   ['/problems', 'page'],
   ['/problems/difficulty', 'location'],
-  ['/problems/grade-guidelines', 'location'],
 ])('keeps the problem list navigation active on %s', (path, current) => {
   page.url.pathname = path;
   page.route.id = path;

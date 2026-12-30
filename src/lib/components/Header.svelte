@@ -21,9 +21,7 @@
   import { navbarDashboardLinks, navbarLinks, PROBLEMS_PAGE } from '#lib/constants/navbar-links.js';
   import { externalLinks } from '#lib/constants/external-links.js';
 
-  const isProblemListSubpage = $derived(
-    page.route.id === '/problems/difficulty' || page.route.id === '/problems/grade-guidelines',
-  );
+  const isProblemListSubpage = $derived(page.route.id === '/problems/difficulty');
   const activeUrl = $derived(isProblemListSubpage ? PROBLEMS_PAGE : page.url.pathname);
 
   function getAriaCurrent(path: string): 'page' | 'location' | undefined {

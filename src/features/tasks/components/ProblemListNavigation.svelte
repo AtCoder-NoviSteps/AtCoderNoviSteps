@@ -3,16 +3,15 @@
   import { page } from '$app/state';
 
   interface Props {
-    current: 'contest' | 'difficulty' | 'guidelines';
+    current: 'contest' | 'difficulty';
   }
 
   let { current }: Props = $props();
   const tagIds = $derived(page.url.searchParams.get('tagIds'));
   const tagQuery = $derived(tagIds ? (`?${new URLSearchParams({ tagIds })}` as const) : '');
   const links = [
-    { id: 'contest', label: 'コンテスト別（アルファ版）', path: '/problems' },
-    { id: 'difficulty', label: 'カテゴリ別', path: '/problems/difficulty' },
-    { id: 'guidelines', label: 'グレードの目安', path: '/problems/grade-guidelines' },
+    { id: 'contest', label: 'テーブル', path: '/problems' },
+    { id: 'difficulty', label: 'グレード別', path: '/problems/difficulty' },
   ] as const;
 </script>
 

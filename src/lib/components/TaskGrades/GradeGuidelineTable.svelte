@@ -14,7 +14,7 @@
   import { TASK_GRADE_CRITERIA_SHEET_URL } from '#lib/constants/urls.js';
 </script>
 
-<div class="container mx-auto w-5/6 lg:w-2/3 mt-4 text-gray-800 dark:text-gray-300">
+<div class="text-gray-800 dark:text-gray-300">
   <div>
     AtCoder Beginners Contest（通称、ABC）の配点・問題 IDと、対応するグレードの目安を示しています。
   </div>
@@ -25,9 +25,7 @@
   </div>
 </div>
 
-<div
-  class="container w-full lg:w-2/3 mx-auto mt-3 sm:mt-4 overflow-auto rounded-md border border-gray-200 dark:border-gray-100"
->
+<div class="mt-3 sm:mt-4 overflow-auto rounded-md border border-gray-200 dark:border-gray-100">
   <Table
     shadow
     id="grade-guideline"
