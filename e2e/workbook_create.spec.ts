@@ -18,4 +18,42 @@ test.describe('workbook create form (admin)', () => {
     await expect(page.locator('input[name="isOfficial"]')).toHaveValue('true');
     await expect(page.getByLabel('問題集の種類')).toHaveValue('CURRICULUM');
   });
+
+  test('submits with the button but not with Enter', async ({ page }) => {
+    const submittedTitles: (string | null)[] = [];
+
+    await loginAsAdmin(page);
+    // Stubbed so no workbook is created
+    await page.route(
+      (url) => url.pathname === WORKBOOK_CREATE_URL,
+      async (route) => {
+        if (route.request().method() !== 'POST') {
+          await route.fallback();
+          return;
+        }
+
+        submittedTitles.push(await page.locator('input[name="title"]').inputValue());
+        await route.fulfill({ json: { type: 'redirect', status: 303, location: '/workbooks' } });
+      },
+    );
+    await page.goto(WORKBOOK_CREATE_URL, { waitUntil: 'networkidle' });
+
+    // A task is required, so add it first: otherwise validation could hide a submission by Enter
+    const searchBox = page.getByPlaceholder('問題名かURLを入力してください。');
+    await searchBox.fill('Welcome to AtCoder');
+    await searchBox.press('ArrowDown');
+    await searchBox.press('Enter');
+    await expect(
+      page.getByRole('table', { name: 'Workbook tasks' }).locator('tbody tr'),
+    ).toHaveCount(1);
+
+    const title = page.locator('input[name="title"]');
+    await title.fill('Title before Enter');
+    await title.press('Enter');
+    await title.fill('Title before click');
+    await page.getByRole('button', { name: '作成', exact: true }).click();
+
+    await expect(page).toHaveURL('/workbooks', { timeout: TIMEOUT });
+    expect(submittedTitles).toEqual(['Title before click']);
+  });
 });
