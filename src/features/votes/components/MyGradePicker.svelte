@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance, type SubmitFunction } from '$app/forms';
+  import { resolve } from '$app/paths';
   import { Button, Modal } from 'flowbite-svelte';
 
   import GradeLabel from '#lib/components/GradeLabel.svelte';
@@ -68,7 +69,17 @@
     focustrap
     permanent={isSubmitting}
   >
-    <p class="mb-3 font-medium">{taskResult.title}</p>
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <p class="font-medium">{taskResult.title}</p>
+      <Button
+        href={resolve('/votes/[slug]', { slug: taskResult.task_id })}
+        color="alternative"
+        size="sm"
+        class="shrink-0"
+      >
+        詳細
+      </Button>
+    </div>
     <form method="POST" action="?/voteAbsoluteGrade" use:enhance={submitVote}>
       <input type="hidden" name="taskId" value={taskResult.task_id} />
 
