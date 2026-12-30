@@ -60,7 +60,7 @@
   <!-- TODO: Add tooltips to buttons for submission results -->
   <!-- See: https://tailwindcss.com/docs/align-items -->
   <!-- See: https://bobbyhadz.com/blog/typescript-type-string-is-not-assignable-to-type -->
-  <form method="post" class="flex flex-col items-center" use:enhance>
+  <form method="post" class="flex flex-col items-center" {@attach enhance()}>
     {#each buttons as button (button.status_name)}
       <SubmissionStatusButton
         value={button.status_name}

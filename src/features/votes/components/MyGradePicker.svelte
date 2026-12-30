@@ -78,7 +78,7 @@
         詳細
       </a>
     </div>
-    <form method="POST" action="?/voteAbsoluteGrade" use:enhance={submitVote}>
+    <form method="POST" action="?/voteAbsoluteGrade" {@attach enhance(submitVote)}>
       <input type="hidden" name="taskId" value={taskResult.task_id} />
 
       <div class="flex flex-wrap gap-2">

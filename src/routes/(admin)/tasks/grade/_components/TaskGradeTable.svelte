@@ -151,7 +151,7 @@
 {#snippet adminGradeCell(task: TaskWithVoteInfo)}
   <TableBodyCell>
     <div class="flex items-center gap-2">
-      <form method="POST" action="?/setTaskGrade" use:enhance>
+      <form method="POST" action="?/setTaskGrade" {@attach enhance()}>
         <input type="hidden" name="taskId" value={task.task_id} />
         <select
           name="grade"

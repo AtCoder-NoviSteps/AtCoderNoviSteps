@@ -26,21 +26,15 @@
       return group;
     },
   });
-
-  function attachDroppable(node: HTMLElement): { destroy: () => void } {
-    const cleanup = droppable.attach(node);
-    return { destroy: cleanup };
-  }
 </script>
 
 <div
-  use:attachDroppable
+  {@attach droppable.attach}
   data-testid="column-{columnId}"
-  class="min-w-64 w-64 shrink-0 rounded-lg p-3 flex flex-col gap-2"
-  class:bg-gray-100={!droppable.isDropTarget}
-  class:dark:bg-gray-700={!droppable.isDropTarget}
-  class:bg-gray-200={droppable.isDropTarget}
-  class:dark:bg-gray-600={droppable.isDropTarget}
+  class={[
+    'min-w-64 w-64 shrink-0 rounded-lg p-3 flex flex-col gap-2',
+    droppable.isDropTarget ? 'bg-gray-200 dark:bg-gray-600' : 'bg-gray-100 dark:bg-gray-700',
+  ]}
 >
   <div class="flex items-center justify-between sticky top-0 pb-1">
     <h3 class="text-base font-semibold text-gray-700 dark:text-gray-300">{label}</h3>

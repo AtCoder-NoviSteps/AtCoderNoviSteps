@@ -44,7 +44,7 @@
   {method}
   {action}
   class={`w-full max-w-md ${marginTop} ${spaceYAxis}`}
-  use:enhance={handleEnhance}
+  {@attach enhance(handleEnhance)}
 >
   {#if children}
     {@render children()}

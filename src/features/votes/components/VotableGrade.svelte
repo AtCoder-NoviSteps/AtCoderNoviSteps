@@ -233,7 +233,7 @@
     method="POST"
     action="?/voteAbsoluteGrade"
     style="display:none;"
-    use:enhance={handleSubmit}
+    {@attach enhance(handleSubmit)}
   >
     <!-- Task id -->
     <InputFieldWrapper

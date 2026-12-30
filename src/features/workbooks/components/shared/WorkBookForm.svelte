@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
 
   import { Breadcrumb, BreadcrumbItem } from 'flowbite-svelte';
 
@@ -70,7 +71,12 @@
 </script>
 
 <div class="container mx-auto w-5/6">
-  <form method="post" use:enhance use:preventEnterKey class="flex flex-col gap-4">
+  <form
+    method="post"
+    {@attach fromAction(enhance)}
+    {@attach preventEnterKey}
+    class="flex flex-col gap-4"
+  >
     <HeadingOne title={pageTitle} />
 
     <Breadcrumb aria-label="">

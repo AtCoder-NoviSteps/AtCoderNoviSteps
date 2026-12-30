@@ -5,18 +5,14 @@
 //   import { preventEnterKey } from '#lib/actions/prevent_enter_key.js';
 // </script>
 
-// 2. formに use:preventEnterKey を追加
-// <form use:preventEnterKey method="post">
+// 2. formに {@attach preventEnterKey} を追加
+// <form {@attach preventEnterKey} method="post">
 //   <!-- フォームの内容 -->
 // </form>
 export function preventEnterKey(node: HTMLElement) {
   node.addEventListener('keydown', handleKeyDown);
 
-  return {
-    destroy() {
-      node.removeEventListener('keydown', handleKeyDown);
-    },
-  };
+  return () => node.removeEventListener('keydown', handleKeyDown);
 }
 
 function handleKeyDown(event: KeyboardEvent) {

@@ -89,9 +89,15 @@ Import per icon: `import ArrowRight from '@lucide/svelte/icons/arrow-right'`. Th
 - Move business logic to `_utils/` or `utils/` with tests
 - Keep components thin: one responsibility
 
-## `{@const}` Placement Restriction
+## Deprecated Template Syntax
 
-`{@const}` is only valid as the immediate child of a control-flow block (`{#if}`, `{#each}`, `{:else}`, etc.) — placing it at the template top level is a compile error.
+Svelte 5.62+ warns on the left column, and `pnpm check` fails on warnings:
+
+| Deprecated              | Use instead                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `use:enhance={submit}`  | `{@attach enhance(submit)}` for `$app/forms`; `{@attach fromAction(enhance)}` for Superforms  |
+| `{@const name = value}` | `{const name = $derived(value)}` inside a block; without `$derived` the value does not update |
+| `class:name={active}`   | `class={['base', active && 'name']}`                                                          |
 
 When you need a derived value in both a `{#if}` condition and its body, declare it with `$derived` in `<script>` instead:
 

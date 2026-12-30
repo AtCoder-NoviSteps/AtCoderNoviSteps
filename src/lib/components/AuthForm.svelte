@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
 
@@ -108,7 +109,7 @@
 <!-- https://github.com/lucide-icons/lucide -->
 <div class="container mx-auto py-8 w-5/6 flex flex-col items-center">
   <Card class="w-full max-w-md p-4 sm:p-6 md:p-8">
-    <form id="auth-form" method="post" use:enhance class="flex flex-col gap-6">
+    <form id="auth-form" method="post" {@attach fromAction(enhance)} class="flex flex-col gap-6">
       <h3 class="text-xl font-medium text-gray-900 dark:text-white">{title}</h3>
       <MessageHelperWrapper message={$message} />
 

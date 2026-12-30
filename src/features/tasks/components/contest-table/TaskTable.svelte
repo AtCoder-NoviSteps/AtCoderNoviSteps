@@ -211,8 +211,8 @@
 <!-- https://github.com/birdou/atcoder-blogs/blob/main/app/atcoder-blogs-frontend/src/pages/BlogTablePage/BlogTablePage.tsx -->
 <!-- https://tailwindcss.com/docs/position#sticky-positioning-elements -->
 {#each providers as provider (provider.getMetadata().abbreviationName)}
-  {@const metadata = provider.getMetadata()}
-  {@const contestTable = getTaskTable(metadata.abbreviationName)}
+  {const metadata = $derived(provider.getMetadata())}
+  {const contestTable = $derived(getTaskTable(metadata.abbreviationName))}
 
   <!-- Title -->
   <Heading
@@ -255,7 +255,7 @@
       <Table id="task-table" class="text-md table-fixed w-full" aria-label="Task table">
         <TableBody class="divide-y divide-gray-200 dark:divide-gray-700">
           {#if contestTable && contestTable.contestIds && contestTable.headerIds}
-            {@const totalColumns = contestTable.headerIds.length}
+            {const totalColumns = $derived(contestTable.headerIds.length)}
 
             {#each contestTable.contestIds as contestId (contestId)}
               <TableBodyRow
@@ -271,7 +271,9 @@
                 {/if}
 
                 {#each contestTable.headerIds as taskTableHeaderId (taskTableHeaderId)}
-                  {@const taskResult = contestTable.innerTaskTable[contestId][taskTableHeaderId]}
+                  {const taskResult = $derived(
+                    contestTable.innerTaskTable[contestId][taskTableHeaderId],
+                  )}
 
                   <TableBodyCell
                     id={contestId + '-' + taskTableHeaderId}

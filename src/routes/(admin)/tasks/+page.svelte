@@ -84,7 +84,7 @@
 
   <section class="mb-10">
     <div class="w-2/3">
-      <form method="POST" action="?/fetch" use:enhance={handleFetch}>
+      <form method="POST" action="?/fetch" {@attach enhance(handleFetch)}>
         <Label for="source-select">コンテストサイト・種別</Label>
 
         <div class="mt-2 flex items-center gap-4">
