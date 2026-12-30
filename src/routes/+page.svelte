@@ -67,6 +67,10 @@
     <div class="flex flex-wrap justify-center items-center">
       <Button href={WORKBOOKS_PAGE} class="w-full sm:w-5/6 md:w-1/3 m-2">問題集へ</Button>
       <Button href={PROBLEMS_PAGE} class="w-full sm:w-5/6 md:w-1/3 m-2">一覧表へ</Button>
+      <Button outline href={ABOUT_PAGE} class="w-full sm:w-5/6 md:w-1/3 m-2">
+        使い方を見る
+        <ArrowRight class="w-4 h-4 ml-2" />
+      </Button>
       <!-- Full page load: the layout's navigation spinner hides the anchor when client-side scrolling runs -->
       <Button
         outline
@@ -75,10 +79,6 @@
         class="w-full sm:w-5/6 md:w-1/3 m-2"
       >
         グレード基準
-        <ArrowRight class="w-4 h-4 ml-2" />
-      </Button>
-      <Button outline href={ABOUT_PAGE} class="w-full sm:w-5/6 md:w-1/3 m-2">
-        使い方を見る
         <ArrowRight class="w-4 h-4 ml-2" />
       </Button>
     </div>
