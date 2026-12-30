@@ -190,7 +190,7 @@
   }
 </script>
 
-<div class="m-4">
+<div class="mb-4">
   <ContestGroupFilter
     label="コンテスト種別"
     openStore={contestTableFilterOpenStore}
@@ -200,7 +200,7 @@
 </div>
 
 {#if toolbar}
-  <div class="mx-4 mb-4 flex justify-end">
+  <div class="mb-4 flex justify-end">
     {@render toolbar()}
   </div>
 {/if}
