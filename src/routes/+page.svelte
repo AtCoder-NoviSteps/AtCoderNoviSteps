@@ -96,8 +96,7 @@
         muted
         controls
         loop
-      >
-      </video>
+      ></video>
     </div>
 
     <div class="flex flex-wrap justify-center items-center">

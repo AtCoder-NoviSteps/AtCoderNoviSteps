@@ -218,7 +218,7 @@
   <Heading
     tag={metadata.titleStyle?.headingTag ?? 'h2'}
     class="{metadata.titleStyle?.fontSize ?? 'text-2xl'} {metadata.titleStyle?.bottomGap ??
-      'pb-3'} {metadata.titleStyle?.fontWeight ?? ''} text-gray-900 dark:text-white"
+    'pb-3'} {metadata.titleStyle?.fontWeight ?? ''} text-gray-900 dark:text-white"
   >
     {metadata.title}
   </Heading>

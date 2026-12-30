@@ -55,7 +55,11 @@
         <FlaskConical class="w-5 h-5" aria-hidden="true" />
       </span>
       <Tooltip triggeredBy="#flask-icon" placement="bottom">
-        {MIN_VOTES_FOR_PROVISIONAL_GRADE}票以上集まると中央値を暫定グレードとして表示します。一覧表と問題集では「{gradeDisplayModeLabels.vote}」を選ぶと確認できます。
+        {
+          MIN_VOTES_FOR_PROVISIONAL_GRADE
+        }票以上集まると中央値を暫定グレードとして表示します。一覧表と問題集では「{
+          gradeDisplayModeLabels.vote
+        }」を選ぶと確認できます。
       </Tooltip>
     {/if}
     <div class="relative inline-block">
@@ -150,9 +154,11 @@
                 {data.myVote?.grade === grade
                 ? 'ring-2 ring-offset-1 ring-gray-600 dark:ring-gray-300'
                 : 'opacity-80 hover:opacity-100'}"
-              style={grade === TaskGrade.D6
-                ? 'background-image: linear-gradient(to bottom right, var(--color-atcoder-D6), rgb(120, 113, 108), rgb(217, 119, 6)); border-color: var(--color-atcoder-D6);'
-                : `background-color: ${getTaskGradeColor(grade)}; border-color: ${getTaskGradeColor(grade)};`}
+              style={
+                grade === TaskGrade.D6
+                  ? 'background-image: linear-gradient(to bottom right, var(--color-atcoder-D6), rgb(120, 113, 108), rgb(217, 119, 6)); border-color: var(--color-atcoder-D6);'
+                  : `background-color: ${getTaskGradeColor(grade)}; border-color: ${getTaskGradeColor(grade)};`
+              }
             >
               {getTaskGradeLabel(grade)}
             </button>
