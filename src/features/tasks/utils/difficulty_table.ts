@@ -1,4 +1,4 @@
-import { TaskGrade, taskGradeValues, type TaskResults } from '#lib/types/task.js';
+import { taskGradeValues, type TaskGrade, type TaskResults } from '#lib/types/task.js';
 import { compareByContestIdAndTaskId } from '#lib/utils/task.js';
 import { filterTasksBySearch } from '#lib/utils/task_filter.js';
 
@@ -20,11 +20,6 @@ type DifficultyGroup = {
 };
 
 export type DifficultyGroups = DifficultyGroup[];
-
-const grades = [
-  ...taskGradeValues.filter((grade) => grade !== TaskGrade.PENDING),
-  TaskGrade.PENDING,
-];
 
 export function toggleDifficultyContestGroup(
   selected: ReadonlySet<ContestTableProviderGroups>,
@@ -67,7 +62,7 @@ export function buildDifficultyGroups(
     }
   }
 
-  return grades.flatMap((grade) => {
+  return taskGradeValues.flatMap((grade) => {
     const contestRows = tasksByGrade.get(grade);
 
     if (!contestRows) {

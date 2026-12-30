@@ -108,7 +108,7 @@
       oninput={() => gradePages.clear()}
       class="w-full max-w-md rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white"
     />
-    <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+    <label class="ml-auto flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
       <input
         type="checkbox"
         bind:checked={hideAccepted}

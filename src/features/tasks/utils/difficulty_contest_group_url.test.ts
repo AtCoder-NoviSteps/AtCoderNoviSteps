@@ -7,15 +7,9 @@ import {
 } from './difficulty_contest_group_url';
 
 describe('parseDifficultyContestGroups', () => {
-  test('uses the ABC groups when the parameter is absent', () => {
+  test('uses the two latest ABC groups when the parameter is absent', () => {
     expect(parseDifficultyContestGroups(new URLSearchParams('tagIds=1'))).toEqual(
-      new Set([
-        'abc319Onwards',
-        'fromAbc212ToAbc318',
-        'fromAbc126ToAbc211',
-        'fromAbc042ToAbc125',
-        'fromAbc001ToAbc041',
-      ]),
+      new Set(['abc319Onwards', 'fromAbc212ToAbc318']),
     );
   });
 
