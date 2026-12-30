@@ -25,9 +25,9 @@
       title: 'List-of-problems',
     },
     {
-      alt: 'Sample of problems with 10Q',
-      src: '../../grade_10Q_details.png',
-      title: 'Sample-of-problems-with-10Q',
+      alt: 'Sample of problems with 9Q',
+      src: '../../grade_9Q_details.png',
+      title: 'Sample-of-problems-with-9Q',
     },
   ];
 
