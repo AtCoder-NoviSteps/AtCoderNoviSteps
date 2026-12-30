@@ -75,30 +75,32 @@ test.describe('problem list links', () => {
 
 test.describe('contest filter visibility', () => {
   test('starts open and remembers the closed state of each list separately', async ({ page }) => {
-    const tableFilters = page.getByRole('group', { name: TABLE_CONTEST_FILTERS, exact: true });
-    const difficultyFilters = page.getByRole('group', { name: CONTEST_FILTERS, exact: true });
+    const tableFilters = page.locator('details').filter({ hasText: TABLE_CONTEST_FILTERS });
+    const difficultyFilters = page.locator('details').filter({ hasText: CONTEST_FILTERS });
 
+    // Check the open property: toBeHidden() also passes while the page content is absent.
     await page.goto(CONTEST_URL);
-    await expect(tableFilters).toBeVisible();
-    await page.locator('summary').filter({ hasText: TABLE_CONTEST_FILTERS }).click();
-    await expect(tableFilters).toBeHidden();
+    await expect(tableFilters).toHaveJSProperty('open', true);
+    await tableFilters.locator('summary').click();
+    await expect(tableFilters).toHaveJSProperty('open', false);
     await page.reload();
-    await expect(tableFilters).toBeHidden();
+    await expect(tableFilters).toHaveJSProperty('open', false);
 
     await page.getByRole('link', { name: 'グレード別' }).click();
-    await expect(difficultyFilters).toBeVisible();
-    await page.locator('summary').filter({ hasText: CONTEST_FILTERS }).click();
-    await expect(difficultyFilters).toBeHidden();
+    await expect(page).toHaveURL((url) => url.pathname === DIFFICULTY_URL);
+    await expect(difficultyFilters).toHaveJSProperty('open', true);
+    await difficultyFilters.locator('summary').click();
+    await expect(difficultyFilters).toHaveJSProperty('open', false);
     await page.reload();
-    await expect(difficultyFilters).toBeHidden();
+    await expect(difficultyFilters).toHaveJSProperty('open', false);
 
     await page.getByRole('link', { name: 'テーブル' }).click();
     await expect(page).toHaveURL(CONTEST_URL);
-    await expect(tableFilters).toBeHidden();
-    await page.locator('summary').filter({ hasText: TABLE_CONTEST_FILTERS }).click();
-    await expect(tableFilters).toBeVisible();
+    await expect(tableFilters).toHaveJSProperty('open', false);
+    await tableFilters.locator('summary').click();
+    await expect(tableFilters).toHaveJSProperty('open', true);
     await page.reload();
-    await expect(tableFilters).toBeVisible();
+    await expect(tableFilters).toHaveJSProperty('open', true);
   });
 });
 

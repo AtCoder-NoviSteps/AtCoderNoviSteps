@@ -74,16 +74,23 @@ describe('ContestGroupFilterOpenStore', () => {
     },
   );
 
-  test('leaves browser storage untouched on the server', () => {
+  test('ignores the saved state on the server', () => {
     browserState.value = false;
     localStorage.setItem(storageKey, 'false');
 
     const store = new ContestGroupFilterOpenStore(storageKey);
     store.restore();
-    expect(store.isOpen).toBe(true);
 
-    store.setOpen(true);
+    expect(store.isOpen).toBe(true);
     expect(localStorage.getItem(storageKey)).toBe('false');
+  });
+
+  test('does not save changes on the server', () => {
+    browserState.value = false;
+
+    new ContestGroupFilterOpenStore(storageKey).setOpen(false);
+
+    expect(localStorage.getItem(storageKey)).toBeNull();
   });
 
   test('keeps the current state when browser storage rejects writes', () => {
