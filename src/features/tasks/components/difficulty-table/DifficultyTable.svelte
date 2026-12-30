@@ -172,9 +172,9 @@
             <TableBody class="divide-y divide-gray-200 dark:divide-gray-700">
               {#each page.rows as task (createContestTaskPairKey(task.contest_id, task.task_id))}
                 <TableBodyRow
-                  class={task.status_name === 'ns'
-                    ? undefined
-                    : getBackgroundColorFrom(task.status_name)}
+                  class={
+                    task.status_name === 'ns' ? undefined : getBackgroundColorFrom(task.status_name)
+                  }
                 >
                   <TableBodyCell
                     class="w-20 justify-center px-1 pt-1 pb-0.5 sm:px-3 sm:pt-3 sm:pb-1"

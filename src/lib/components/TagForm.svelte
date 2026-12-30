@@ -34,7 +34,7 @@
 
 <!-- TODO: レスポンシブ対応 -->
 <!-- TODO: Tagを修正するためのフォームを用意する -->
-<a href={tagsHref}> タグ一覧へもどる（パンくずリストにしたい） </a>
+<a href={tagsHref}>タグ一覧へもどる（パンくずリストにしたい）</a>
 <br />
 Edit Tag
 <form method="POST" action="/tags?/update">

@@ -88,9 +88,7 @@
 
     <!-- Back to login page -->
     <div class="flex justify-center mt-6">
-      <Button href={LOGIN_PAGE} color="primary" class="px-6">
-        {LOGIN_LABEL}ページに戻る
-      </Button>
+      <Button href={LOGIN_PAGE} color="primary" class="px-6">{LOGIN_LABEL}ページに戻る</Button>
     </div>
   </Card>
 {/snippet}

@@ -97,7 +97,7 @@
   {#each submissionCounts as submissionCount (submissionCount.name)}
     <div class="flex">
       <span class="w-14">{submissionCount.name}</span>
-      <span class="w-2">: </span>
+      <span class="w-2">:</span>
       <span>{submissionCount.count} ({submissionCount.ratioPercent.toFixed(1)}%)</span>
     </div>
   {/each}

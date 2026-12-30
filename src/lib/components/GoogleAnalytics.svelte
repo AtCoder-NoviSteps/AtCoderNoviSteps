@@ -1,6 +1,5 @@
 <!-- See: https://joyofcode.xyz/sveltekit-google-analytics -->
-<script lang="ts">
-</script>
+<script lang="ts"></script>
 
 <svelte:head>
   <!-- Google tag (gtag.js) -->
