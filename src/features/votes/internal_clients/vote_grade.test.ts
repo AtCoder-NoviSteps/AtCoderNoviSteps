@@ -88,7 +88,7 @@ describe('fetchMyVote', () => {
 });
 
 describe('submitVote', () => {
-  const endpoint = '/votes?/voteAbsoluteGrade';
+  const endpoint = '/problems?/voteAbsoluteGrade';
   const actionUrl = new URL(`${BASE_URL}${endpoint}`);
   const formData = (() => {
     const data = new FormData();

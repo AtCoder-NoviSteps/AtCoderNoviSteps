@@ -21,7 +21,7 @@ paths:
 All internal navigation must use `resolve()` from `$app/paths`. An argument starting with `/` is a route ID (groups such as `(admin)` are stripped, `[param]` is filled); otherwise it is a pathname without the leading slash. The type accepts only known route IDs and pathnames, optionally followed by `?…` or `#…` — never a plain `string`.
 
 - **Parameterized** (preferred): `resolve('/workbooks/[slug]', { slug: workbook.slug })`
-- **Static**: `resolve('/votes')`, `resolve('/(admin)/tags')` — write the route ID including its group; no `@ts-expect-error`
+- **Static**: `resolve('/problems/difficulty')`, `resolve('/(admin)/tags')` — write the route ID including its group; no `@ts-expect-error`
 - **With search/hash**: ``resolve(`/workbooks?${params}`)`` (concatenate inside, not outside); a URL builder returns a template literal type such as `` `/workbooks?${string}` `` so `resolve()` accepts it
 - **Runtime pathname** (e.g. a prop holding `/signup?redirectTo=…`): the type cannot be proven, so add `@ts-expect-error` with the reason; this works only for group-less static paths
 - **External**: no `resolve()`, use `rel="noreferrer external"`

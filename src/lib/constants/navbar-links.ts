@@ -6,7 +6,6 @@ export const LOGIN_PAGE = `/login`;
 export const FORGOT_PASSWORD_PAGE = `/forgot_password`;
 export const WORKBOOKS_PAGE = `/workbooks`;
 export const PROBLEMS_PAGE = `/problems`;
-export const VOTES_PAGE = `/votes`;
 export const EDIT_PROFILE_PAGE = `/users/edit`;
 
 // For Admin
@@ -20,7 +19,6 @@ export const navbarLinks = [
   { title: `ホーム`, path: HOME_PAGE },
   { title: `問題集`, path: WORKBOOKS_PAGE },
   { title: `一覧表`, path: PROBLEMS_PAGE },
-  { title: `投票`, path: VOTES_PAGE },
   { title: `サービスの説明`, path: ABOUT_PAGE },
 ];
 
