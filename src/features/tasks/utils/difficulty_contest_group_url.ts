@@ -5,13 +5,7 @@ import {
 
 export const CONTEST_GROUPS_PARAMETER = 'contestGroups';
 const contestGroupKeys = Object.keys(contestTableProviderGroups) as ContestTableProviderGroups[];
-const defaultContestGroups: ContestTableProviderGroups[] = [
-  'abc319Onwards',
-  'fromAbc212ToAbc318',
-  'fromAbc126ToAbc211',
-  'fromAbc042ToAbc125',
-  'fromAbc001ToAbc041',
-];
+const defaultContestGroups: ContestTableProviderGroups[] = ['abc319Onwards', 'fromAbc212ToAbc318'];
 
 /** An absent query parameter uses the defaults; an empty value deselects every group. */
 export function parseDifficultyContestGroups(

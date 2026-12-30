@@ -14,12 +14,9 @@
 
 <Button
   {onclick}
-  color="alternative"
+  color={selected ? 'primary' : 'alternative'}
   size="sm"
-  class={[
-    'rounded-lg dark:text-white',
-    selected && 'active-button-class text-primary-700 dark:text-primary-500!',
-  ]}
+  class="rounded-lg dark:text-white"
   aria-label={metadata.ariaLabel}
   aria-pressed={selected}
 >

@@ -140,7 +140,7 @@ describe('buildDifficultyGroups', () => {
     ]);
   });
 
-  test('groups by official grade and puts pending tasks last', () => {
+  test('groups by official grade and puts pending tasks first', () => {
     const pending = { ...baseTask, task_id: 'abc185_e', grade: TaskGrade.PENDING };
     const hard = { ...baseTask, task_id: 'abc185_f', grade: TaskGrade.D5 };
 
@@ -150,7 +150,7 @@ describe('buildDifficultyGroups', () => {
         query: '',
         hideAccepted: false,
       }).map((group) => group.grade),
-    ).toEqual([TaskGrade.Q8, TaskGrade.D5, TaskGrade.PENDING]);
+    ).toEqual([TaskGrade.PENDING, TaskGrade.Q8, TaskGrade.D5]);
   });
 });
 

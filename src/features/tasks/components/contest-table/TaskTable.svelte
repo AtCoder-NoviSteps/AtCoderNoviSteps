@@ -20,9 +20,10 @@
   } from '#features/tasks/types/contest-table/contest_table_provider.js';
   import type { ContestTaskPairKey } from '#lib/types/contest_task_pair.js';
 
-  import ContestGroupButton from '../ContestGroupButton.svelte';
+  import ContestGroupFilter from '../ContestGroupFilter.svelte';
   import TaskTableBodyCell from './TaskTableBodyCell.svelte';
 
+  import { contestTableFilterOpenStore } from '#features/tasks/stores/contest_group_filter_open.svelte.js';
   import { activeContestTypeStore } from '#features/tasks/stores/active_contest_type.svelte.js';
   import {
     contestTableProviderGroups,
@@ -189,20 +190,17 @@
   }
 </script>
 
-<!-- See: -->
-<!-- https://flowbite-svelte.com/docs/components/buttons -->
-<div class="flex flex-wrap justify-start m-4 gap-1 shadow-none">
-  {#each Object.entries(contestTableProviderGroups) as [type, config] (type)}
-    <ContestGroupButton
-      metadata={config.getMetadata()}
-      selected={activeContestType === type}
-      onclick={() => updateActiveContestType(type as ContestTableProviderGroups)}
-    />
-  {/each}
+<div class="mb-4">
+  <ContestGroupFilter
+    label="コンテスト種別"
+    openStore={contestTableFilterOpenStore}
+    isSelected={(group) => activeContestType === group}
+    onselect={updateActiveContestType}
+  />
 </div>
 
 {#if toolbar}
-  <div class="mx-4 mb-4 flex justify-end">
+  <div class="mb-4 flex justify-end">
     {@render toolbar()}
   </div>
 {/if}

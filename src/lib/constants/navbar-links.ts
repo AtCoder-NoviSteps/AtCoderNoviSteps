@@ -1,5 +1,6 @@
 export const HOME_PAGE = `/`;
 export const ABOUT_PAGE = `/about`;
+export const GRADE_CRITERIA_SECTION = `${ABOUT_PAGE}#grade-criteria`;
 export const SIGNUP_PAGE = `/signup`;
 export const LOGIN_PAGE = `/login`;
 export const FORGOT_PASSWORD_PAGE = `/forgot_password`;

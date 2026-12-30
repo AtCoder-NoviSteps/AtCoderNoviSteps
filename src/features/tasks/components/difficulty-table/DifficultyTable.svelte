@@ -31,11 +31,9 @@
     removeTaskIndexFromTitle,
   } from '#lib/utils/task.js';
 
-  import ContestGroupButton from '../ContestGroupButton.svelte';
-  import {
-    contestTableProviderGroups,
-    type ContestTableProviderGroups,
-  } from '../../utils/contest-table/contest_table_provider_groups';
+  import ContestGroupFilter from '../ContestGroupFilter.svelte';
+  import { difficultyFilterOpenStore } from '../../stores/contest_group_filter_open.svelte';
+  import type { ContestTableProviderGroups } from '../../utils/contest-table/contest_table_provider_groups';
   import { buildDifficultyGroups } from '../../utils/difficulty_table';
 
   interface Props {
@@ -48,8 +46,6 @@
   }
 
   const PAGE_SIZE = 50;
-  const contestGroups = Object.keys(contestTableProviderGroups) as ContestTableProviderGroups[];
-  const contestFilterLabel = 'コンテスト種別（複数選択可）';
   const searchLabel = '問題名・問題ID・出典で検索';
 
   let {
@@ -81,23 +77,12 @@
 </script>
 
 <div class="mb-6 space-y-4">
-  <details class="rounded-lg border border-gray-200 dark:border-gray-700">
-    <summary class="cursor-pointer px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-      {contestFilterLabel}
-    </summary>
-    <fieldset class="px-3 pb-3">
-      <legend class="sr-only">{contestFilterLabel}</legend>
-      <div class="flex flex-wrap gap-1">
-        {#each contestGroups as group (group)}
-          <ContestGroupButton
-            metadata={contestTableProviderGroups[group].getMetadata()}
-            selected={selectedContestGroups.has(group)}
-            onclick={() => onContestGroupToggle(group)}
-          />
-        {/each}
-      </div>
-    </fieldset>
-  </details>
+  <ContestGroupFilter
+    label="コンテスト種別（複数選択可）"
+    openStore={difficultyFilterOpenStore}
+    isSelected={(group) => selectedContestGroups.has(group)}
+    onselect={onContestGroupToggle}
+  />
 
   <div class="flex flex-wrap items-center gap-4">
     <input
@@ -108,7 +93,7 @@
       oninput={() => gradePages.clear()}
       class="w-full max-w-md rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white"
     />
-    <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+    <label class="ml-auto flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
       <input
         type="checkbox"
         bind:checked={hideAccepted}
