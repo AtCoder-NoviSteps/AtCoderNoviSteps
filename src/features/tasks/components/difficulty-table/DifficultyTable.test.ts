@@ -18,7 +18,7 @@ const tableProps = {
   onContestGroupToggle: () => {},
 };
 
-test('starts with the contest filters and grade panels collapsed', () => {
+test('starts with the contest filters open and grade panels collapsed', () => {
   const task: TaskResult = {
     contest_id: 'abc315',
     task_table_index: 'A',
@@ -41,8 +41,7 @@ test('starts with the contest filters and grade panels collapsed', () => {
     },
   });
 
-  expect(body).toMatch(/<details\b/);
-  expect(body).not.toMatch(/<details\b[^>]*\bopen(?:[\s=>])/);
+  expect(body).toMatch(/<details\b[^>]*\bopen(?:[\s=>])/);
   expect(body.match(/aria-expanded="false"/g)).toHaveLength(2);
   expect(body).not.toContain('<tbody');
 });
