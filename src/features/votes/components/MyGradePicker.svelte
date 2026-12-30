@@ -73,7 +73,7 @@
       <p class="font-medium">{taskResult.title}</p>
       <a
         href={resolve('/votes/[slug]', { slug: taskResult.task_id })}
-        class="shrink-0 py-2 text-sm font-medium text-primary-600 hover:underline dark:text-primary-400"
+        class="shrink-0 py-2 text-sm font-medium text-primary-600 hover:underline dark:text-primary-500"
       >
         詳細
       </a>
