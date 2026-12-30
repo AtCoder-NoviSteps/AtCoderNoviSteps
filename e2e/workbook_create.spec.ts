@@ -20,7 +20,7 @@ test.describe('workbook create form (admin)', () => {
   });
 
   test('submits with the button but not with Enter', async ({ page }) => {
-    const submittedTitles: (string | null)[] = [];
+    const submittedBodies: string[] = [];
 
     await loginAsAdmin(page);
     // Stubbed so no workbook is created
@@ -32,7 +32,7 @@ test.describe('workbook create form (admin)', () => {
           return;
         }
 
-        submittedTitles.push(await page.locator('input[name="title"]').inputValue());
+        submittedBodies.push(route.request().postData() ?? '');
         await route.fulfill({ json: { type: 'redirect', status: 303, location: '/workbooks' } });
       },
     );
@@ -48,12 +48,12 @@ test.describe('workbook create form (admin)', () => {
     ).toHaveCount(1);
 
     const title = page.locator('input[name="title"]');
-    await title.fill('Title before Enter');
+    await title.fill('TitleBeforeEnter');
     await title.press('Enter');
-    await title.fill('Title before click');
+    await title.fill('TitleBeforeClick');
     await page.getByRole('button', { name: '作成', exact: true }).click();
 
     await expect(page).toHaveURL('/workbooks', { timeout: TIMEOUT });
-    expect(submittedTitles).toEqual(['Title before click']);
+    expect(submittedBodies).toEqual([expect.stringContaining('TitleBeforeClick')]);
   });
 });

@@ -143,21 +143,16 @@ test.describe('workbook order page', () => {
       { waitUntil: 'networkidle' },
     );
 
+    const pendingColumn = page.getByTestId(`column-${SolutionCategory.PENDING}`);
+    // Fails instead of skipping, so a card that stops rendering is reported
+    await expect(pendingColumn.locator('[data-placement-id]')).not.toHaveCount(0);
+
     const [pendingCard] = await getCardsInColumn(page, SolutionCategory.PENDING);
-
-    if (!pendingCard) {
-      test.skip();
-      return;
-    }
-
     const cardSelector = `[data-placement-id="${pendingCard.placementId}"]`;
     const graphColumn = page.getByTestId(`column-${SolutionCategory.GRAPH}`);
 
     // Grab the top edge: the link in the middle of the card starts a native link drag instead
-    await page
-      .getByTestId(`column-${SolutionCategory.PENDING}`)
-      .locator(cardSelector)
-      .hover({ position: { x: 100, y: 6 } });
+    await pendingColumn.locator(cardSelector).hover({ position: { x: 100, y: 6 } });
     await page.mouse.down();
     // dnd-kit starts a drag only after several pointer moves, which hover() alone does not send
     await graphColumn.hover({ force: true, steps: 20 });

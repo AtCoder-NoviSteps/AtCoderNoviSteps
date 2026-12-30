@@ -93,11 +93,12 @@ Import per icon: `import ArrowRight from '@lucide/svelte/icons/arrow-right'`. Th
 
 Svelte 5.62+ warns on the left column, and `pnpm check` fails on warnings:
 
-| Deprecated              | Use instead                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------- |
-| `use:enhance={submit}`  | `{@attach enhance(submit)}` for `$app/forms`; `{@attach fromAction(enhance)}` for Superforms  |
-| `{@const name = value}` | `{const name = $derived(value)}` inside a block; without `$derived` the value does not update |
-| `class:name={active}`   | `class={['base', active && 'name']}`                                                          |
+| Deprecated                               | Use instead                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `use:enhance={submit}` from `$app/forms` | `{@attach enhance(submit)}`                                                                      |
+| `use:enhance` from Superforms            | `{@attach fromAction(enhance)}`; with an argument, `{@attach fromAction(enhance, () => events)}` |
+| `{@const name = value}`                  | `{const name = $derived(value)}` inside a block; without `$derived` the value does not update    |
+| `class:name={active}`                    | `class={['base', active && 'name']}`                                                             |
 
 When you need a derived value in both a `{#if}` condition and its body, declare it with `$derived` in `<script>` instead:
 
