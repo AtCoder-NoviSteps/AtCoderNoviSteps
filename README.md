@@ -97,11 +97,6 @@
 - NAVYSHUNTA
 - tomii9273
 
-### 🙂 Special Supporter
-
-- tokugh
-- ONPU3
-
 ## 注意事項
 
 - 本サービスに関するお問い合わせは、<span style="color: red">**以下の連絡先に直接いただけると幸いです**</span>。公式のサポート対象外のため、運営チームへの問い合わせは絶対しないでください。
