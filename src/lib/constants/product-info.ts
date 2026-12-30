@@ -40,6 +40,7 @@ export const members = [
   { name: '@ウルズニャー', account: `${X_BASE_URL}uruzunyaa` },
   { name: '@nonon', account: `${X_BASE_URL}nonon_kyopro` },
   { name: '@Bluebery1001', account: `${X_BASE_URL}bluebery1001` },
+  { name: '@ぷらいむ', account: `${X_BASE_URL}prime_atcoder` },
   { name: '@seekworser（ぷせうど）', account: `${X_BASE_URL}pseudo_thermal` },
   { name: '@Satsuki / さつき先生', account: `${X_BASE_URL}Satsuki_8198` },
   { name: '@あべみ', account: `${X_BASE_URL}cats0830v` },
