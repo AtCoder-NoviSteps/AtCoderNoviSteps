@@ -9,7 +9,6 @@
   import {
     WORKBOOKS_PAGE,
     PROBLEMS_PAGE,
-    VOTES_PAGE,
     ABOUT_PAGE,
     GRADE_CRITERIA_SECTION,
   } from '#lib/constants/navbar-links.js';
@@ -33,11 +32,6 @@
   ];
 
   const voteImages = [
-    {
-      alt: 'Sample list of voting',
-      src: '../../vote.png',
-      title: 'Sample-list-of-voting',
-    },
     {
       alt: 'Sample of voting and results',
       src: '../../vote_details.png',
@@ -140,7 +134,6 @@
     {@render carouselWrapper(voteImages)}
 
     <div class="flex flex-wrap justify-center items-center">
-      <Button href={VOTES_PAGE} class="w-full sm:w-5/6 md:w-1/3 m-2">投票へ</Button>
       <Button href={PROBLEMS_PAGE} class="w-full sm:w-5/6 md:w-1/3 m-2">一覧表へ</Button>
     </div>
 

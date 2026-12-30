@@ -329,4 +329,18 @@ test.describe('category difficulty table', () => {
     await expect(gradeHeading(group)).toContainText('2Q');
     await expect(page).toHaveURL(TAGGED_DIFFICULTY_URL);
   });
+
+  test('opens the vote detail page from the My grade dialog', async ({ page }) => {
+    await loginAsUser(page);
+    await page.goto(DIFFICULTY_URL);
+    const group = await searchForTask(page, TAGGED_TASK_ID);
+    await group.getByRole('button', { name: /Myグレードを変更/ }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Myグレードを変更' });
+    await dialog.getByRole('link', { name: '詳細', exact: true }).click();
+
+    await expect(page).toHaveURL(`/votes/${TAGGED_TASK_ID}`);
+    await expect(page.getByRole('heading', { name: 'Merge Slimes' })).toBeVisible();
+    await expect(dialog).toBeHidden();
+  });
 });

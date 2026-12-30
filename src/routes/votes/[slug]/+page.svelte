@@ -7,16 +7,23 @@
   import GradeLabel from '#lib/components/GradeLabel.svelte';
   import RelativeEvaluationBadge from '#features/votes/components/RelativeEvaluationBadge.svelte';
 
+  import { addContestNameToTaskIndex } from '#lib/contests/index.js';
   import { TaskGrade } from '#lib/types/task.js';
   import {
     getTaskGradeLabel,
     getTaskUrl,
     getTaskGradeColor,
+    removeTaskIndexFromTitle,
     toChangeTextColorIfNeeds,
   } from '#lib/utils/task.js';
 
   import VoteDonutChart from '#features/votes/components/VoteDonutChart.svelte';
-  import { qGrades, dGrades, gradeDisplayModeLabels } from '#features/votes/utils/grade_options.js';
+  import {
+    qGrades,
+    dGrades,
+    gradeDisplayModeLabels,
+    resolveDisplayGrade,
+  } from '#features/votes/utils/grade_options.js';
   import { MIN_VOTES_FOR_PROVISIONAL_GRADE } from '#features/votes/constants/statistics.js';
 
   import { EDIT_PROFILE_PAGE } from '#lib/constants/navbar-links.js';
@@ -33,23 +40,19 @@
     data.counters ? data.counters.reduce((sum, c) => sum + c.count, 0) : 0,
   );
 
-  const displayGrade = $derived(
-    data.task.grade === TaskGrade.PENDING && data.stats?.grade ? data.stats.grade : data.task.grade,
-  );
+  const displayGrade = $derived(resolveDisplayGrade(data.task.grade, data.stats?.grade));
 </script>
 
 <div class="container mx-auto w-5/6 max-w-2xl">
-  <!-- パンくず -->
-  <nav class="text-sm text-gray-500 dark:text-gray-400 mb-4">
-    <a href={resolve('/votes')} class="hover:underline">投票</a>
-    <span class="mx-1">/</span>
-    <span>{data.task.task_id}</span>
-  </nav>
-
   <div class="flex items-center gap-3 py-6 mb-2">
     {#if data.stats && data.task.grade === TaskGrade.PENDING}
-      <span id="flask-icon" class="cursor-help text-gray-500 dark:text-gray-400">
-        <FlaskConical class="w-5 h-5" />
+      <span
+        id="flask-icon"
+        class="cursor-help text-gray-500 dark:text-gray-400"
+        role="img"
+        aria-label="暫定グレード"
+      >
+        <FlaskConical class="w-5 h-5" aria-hidden="true" />
       </span>
       <Tooltip triggeredBy="#flask-icon" placement="bottom">
         {MIN_VOTES_FOR_PROVISIONAL_GRADE}票以上集まると中央値を暫定グレードとして表示します。一覧表と問題集では「{gradeDisplayModeLabels.vote}」を選ぶと確認できます。
@@ -65,16 +68,25 @@
         />
       {/if}
     </div>
-    <h1 class="text-3xl font-normal truncate dark:text-white">
-      <a
-        href={getTaskUrl(data.task.contest_id, data.task.task_id)}
-        rel="noopener noreferrer external"
-        target="_blank"
-        class="hover:underline"
-      >
-        {data.task.title}
-      </a>
-    </h1>
+    <div class="flex min-w-0 flex-wrap items-baseline gap-x-3">
+      <h1 class="max-w-full text-3xl font-normal truncate dark:text-white">
+        <a
+          href={getTaskUrl(data.task.contest_id, data.task.task_id)}
+          rel="noopener noreferrer external"
+          target="_blank"
+          class="hover:underline"
+        >
+          {removeTaskIndexFromTitle(data.task.title, data.task.task_table_index)}
+        </a>
+      </h1>
+      <p class="text-gray-500 dark:text-gray-400">
+        {addContestNameToTaskIndex(
+          data.task.contest_id,
+          data.task.task_table_index,
+          data.task.task_id,
+        )}
+      </p>
+    </div>
   </div>
 
   <!-- 投票UI -->
