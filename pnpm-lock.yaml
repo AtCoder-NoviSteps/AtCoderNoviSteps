@@ -320,8 +320,8 @@ importers:
         specifier: 1.13.0
         version: 1.13.0(svelte@5.63.0(@typescript-eslint/types@8.79.0))
       svelte-meta-tags:
-        specifier: 5.0.3
-        version: 5.0.3(svelte@5.63.0(@typescript-eslint/types@8.79.0))
+        specifier: 5.0.4
+        version: 5.0.4(svelte@5.63.0(@typescript-eslint/types@8.79.0))
       sveltekit-superforms:
         specifier: 3.1.0
         version: 3.1.0(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)))(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)))(@types/json-schema@7.0.15)(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)
@@ -2681,8 +2681,8 @@ packages:
       svelte:
         optional: true
 
-  svelte-meta-tags@5.0.3:
-    resolution: {integrity: sha512-vdJXLnx0u6sXznzy3DSnQTMnBXiqL0YywM4HulrveKMEmQXhusJv5nzqaa6hxmz6BS4UYewon/UeI7qmxtW4pw==}
+  svelte-meta-tags@5.0.4:
+    resolution: {integrity: sha512-YD42597+Yf12l5uXTVp83PA0suEvS7EogHRWF1Lxg2gQ9kwzHzBrY9CTKaH/7KvkIUpQMRdnbAGd3yJCsMQw0A==}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -5138,7 +5138,7 @@ snapshots:
     optionalDependencies:
       svelte: 5.63.0(@typescript-eslint/types@8.79.0)
 
-  svelte-meta-tags@5.0.3(svelte@5.63.0(@typescript-eslint/types@8.79.0)):
+  svelte-meta-tags@5.0.4(svelte@5.63.0(@typescript-eslint/types@8.79.0)):
     dependencies:
       schema-dts: 2.1.0
       svelte: 5.63.0(@typescript-eslint/types@8.79.0)
