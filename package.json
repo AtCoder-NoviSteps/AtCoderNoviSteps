@@ -57,7 +57,7 @@
     "svelte": "5.63.0",
     "svelte-check": "4.8.2",
     "svelte-eslint-parser": "1.13.0",
-    "svelte-meta-tags": "5.0.3",
+    "svelte-meta-tags": "5.0.4",
     "sveltekit-superforms": "3.1.0",
     "tailwindcss": "4.3.5",
     "tslib": "2.9.1",
